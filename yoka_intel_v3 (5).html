@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>游卡网络 · 数值卡牌品类情报数据库</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #EDEBE8;
+  --bg2: #FAFAF8;
+  --bg3: #E4E1DD;
+  --border: #D5D0C8;
+  --border2: #BEB7AC;
+  --text: #2E3440;
+  --text-dim: #7A8494;
+  --text-bright: #111820;
+  --gold: #B07820;
+  --gold-bg: #FDF3E0;
+  --gold-border: #F0D080;
+  --blue: #1A6FD8;
+  --blue-bg: #EAF2FF;
+  --blue-border: #A8C8F8;
+  --green: #1A8A50;
+  --green-bg: #E8F8EE;
+  --green-border: #90D8B0;
+  --pink: #C0306A;
+  --pink-bg: #FDEEF5;
+  --pink-border: #F0A8CC;
+  --purple: #6040C0;
+  --purple-bg: #F0EEFF;
+  --purple-border: #C0B0F0;
+  --orange: #C05010;
+  --orange-bg: #FEF0E6;
+  --orange-border: #F0B880;
+  --cyan: #106880;
+  --cyan-bg: #E6F6FA;
+  --cyan-border: #90D0E0;
+  --red: #C02030;
+  --red-bg: #FFECEE;
+  --red-border: #F0A0A8;
+  --yellow: #906000;
+  --yellow-bg: #FFFBE6;
+  --yellow-border: #E8D070;
+  --mono: 'IBM Plex Mono', monospace;
+  --serif: 'Noto Serif SC', serif;
+  --sans: 'Noto Sans SC', sans-serif;
+  --shadow-sm: 0 1px 4px rgba(40,20,10,0.07), 0 1px 2px rgba(40,20,10,0.05);
+  --shadow: 0 2px 10px rgba(40,20,10,0.08), 0 1px 4px rgba(40,20,10,0.06);
+  --shadow-md: 0 4px 20px rgba(40,20,10,0.10), 0 2px 8px rgba(40,20,10,0.07);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background-color: #EDEBE8;
+  background-image:
+    radial-gradient(ellipse 60% 40% at 5% 0%, rgba(200,0,10,0.055) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 35% at 95% 100%, rgba(200,0,10,0.04) 0%, transparent 55%),
+    linear-gradient(0deg, transparent 24px, rgba(180,160,140,0.07) 25px),
+    linear-gradient(90deg, transparent 24px, rgba(180,160,140,0.07) 25px);
+  background-size: 100% 100%, 100% 100%, 25px 25px, 25px 25px;
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(252,250,247,0.97);
+  backdrop-filter: blur(16px);
+  border-bottom: 2px solid #C8000A;
+  box-shadow: 0 2px 16px rgba(200,0,10,0.10), 0 1px 4px rgba(40,20,10,0.06);
+  padding: 0 32px;
+}
+
+.header-inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0;
+}
+
+.logo-area { display:flex; align-items:center; gap:14px; }
+
+.logo-badge {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, #1A6FD8, #0A4FA8);
+  border-radius: 10px;
+  display: flex; align-items:center; justify-content:center;
+  font-size: 18px; color: #fff;
+  box-shadow: 0 2px 8px rgba(26,111,216,0.3);
+  flex-shrink: 0;
+}
+
+.logo-text .eyebrow {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--text-dim);
+  font-family: var(--mono);
+  margin-bottom: 3px;
+}
+
+.logo-text .title {
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-bright);
+}
+
+.logo-text .subtitle {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 1px;
+}
+
+nav { display:flex; gap:4px; }
+
+nav button {
+  padding: 7px 15px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 13px;
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: all 0.18s;
+  font-weight: 500;
+}
+
+nav button:hover {
+  background: #FFECEC;
+  color: #C8000A;
+}
+
+nav button.active {
+  background: #FFECEC;
+  color: #C8000A;
+  border-color: #F0A0A8;
+  font-weight: 600;
+}
+
+/* ── LAYOUT ── */
+.wrap {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 28px 32px 60px;
+}
+
+.tab { display:none; animation: fadeUp 0.25s ease; }
+.tab.active { display:block; }
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(8px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 2px 10px rgba(40,20,10,0.07), 0 1px 3px rgba(40,20,10,0.05);
+}
+
+.mb16 { margin-bottom:16px; }
+.mb20 { margin-bottom:20px; }
+.mb24 { margin-bottom:24px; }
+
+/* ── LABELS ── */
+.section-label {
+  font-size: 10px;
+  letter-spacing: 2.5px;
+  color: var(--text-dim);
+  font-family: var(--mono);
+  margin-bottom: 14px;
+  text-transform: uppercase;
+}
+
+.card-title {
+  font-size: 14px;
+  font-family: var(--serif);
+  font-weight: 700;
+  color: var(--text-bright);
+  margin-bottom: 4px;
+}
+
+/* ── BADGES ── */
+.badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-family: var(--mono);
+  font-weight: 500;
+}
+.badge-blue   { background:var(--blue-bg);   color:var(--blue);   border:1px solid var(--blue-border);   }
+.badge-green  { background:var(--green-bg);  color:var(--green);  border:1px solid var(--green-border);  }
+.badge-gold   { background:var(--gold-bg);   color:var(--gold);   border:1px solid var(--gold-border);   }
+.badge-red    { background:var(--red-bg);    color:var(--red);    border:1px solid var(--red-border);    }
+.badge-purple { background:var(--purple-bg); color:var(--purple); border:1px solid var(--purple-border); }
+.badge-cyan   { background:var(--cyan-bg);   color:var(--cyan);   border:1px solid var(--cyan-border);   }
+
+/* ══════════════════════════════════════════
+   OVERVIEW TAB
+══════════════════════════════════════════ */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 22px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.stat-icon {
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  display: flex; align-items:center; justify-content:center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.stat-num {
+  font-size: 28px;
+  font-weight: 800;
+  font-family: var(--serif);
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 3px;
+}
+
+/* Cloud architecture */
+.arch-layer {
+  padding: 16px 18px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+
+.arch-layer-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-bright);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.tag-flow { display:flex; flex-wrap:wrap; gap:7px; }
+
+.tag {
+  padding: 4px 10px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-family: var(--sans);
+}
+
+.arch-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 8px 0;
+  color: var(--text-dim);
+  font-size: 11px;
+}
+
+.arch-arrow::before,
+.arch-arrow::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* Google Sheets Platform */
+.platform-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.platform-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  background: var(--bg2);
+}
+
+.platform-card .pc-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.pc-icon {
+  width: 32px; height: 32px;
+  border-radius: 7px;
+  display: flex; align-items:center; justify-content:center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.pc-title { font-size: 13px; font-weight: 600; color: var(--text-bright); }
+.pc-role  { font-size: 11px; color: var(--text-dim); margin-top: 1px; }
+
+.pc-items { display:flex; flex-direction:column; gap:5px; }
+.pc-item  { display:flex; gap:7px; align-items:flex-start; }
+.pc-dot   { width:5px; height:5px; border-radius:50%; margin-top:5px; flex-shrink:0; }
+.pc-text  { font-size: 11px; color: var(--text-dim); line-height:1.5; }
+
+/* Weekly flow */
+.week-flow {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0;
+  position: relative;
+}
+
+.week-flow::before {
+  content: '';
+  position: absolute;
+  top: 22px;
+  left: 40px; right: 40px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--blue-border), var(--green-border));
+  z-index: 0;
+}
+
+.week-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.ws-circle {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  display: flex; align-items:center; justify-content:center;
+  font-size: 18px;
+  margin-bottom: 10px;
+  border: 2px solid;
+  background: var(--bg2);
+}
+
+.ws-day   { font-size: 10px; color: var(--text-dim); font-family: var(--mono); margin-bottom: 3px; }
+.ws-name  { font-size: 12px; font-weight: 700; color: var(--text-bright); margin-bottom: 4px; }
+.ws-desc  { font-size: 11px; color: var(--text-dim); line-height: 1.5; }
+
+/* Coverage */
+.coverage-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.cov-card {
+  border-radius: 10px;
+  padding: 16px;
+  border: 1px solid;
+}
+
+.cov-level { font-size: 12px; font-weight: 700; margin-bottom: 5px; }
+.cov-badge { font-size: 10px; padding: 2px 7px; border-radius: 4px; display:inline-block; margin-bottom:8px; font-family:var(--mono); }
+.cov-desc  { font-size: 11px; color: var(--text-dim); line-height: 1.6; }
+
+/* ══════════════════════════════════════════
+   SCHEMA TAB
+══════════════════════════════════════════ */
+.schema-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 16px;
+}
+
+.table-list { display:flex; flex-direction:column; gap:5px; }
+
+.table-btn {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-left: 3px solid;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+  box-shadow: var(--shadow-sm);
+}
+
+.table-btn:hover { background: var(--bg3); }
+
+.table-btn.active { background: var(--blue-bg); border-color: var(--blue-border); }
+.table-btn.active .btn-name { color: var(--blue); }
+
+.btn-row   { display:flex; align-items:center; gap:8px; margin-bottom:2px; }
+.btn-icon  { font-size: 13px; }
+.btn-name  { font-size: 12px; font-family: var(--serif); font-weight: 700; color: var(--text-bright); }
+.btn-count { font-size: 11px; color: var(--text-dim); padding-left: 21px; font-family: var(--mono); }
+
+.schema-detail {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.detail-header {
+  display: flex; align-items: center; gap: 14px;
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.detail-icon { font-size: 28px; }
+.detail-title { font-size: 17px; font-family: var(--serif); font-weight: 700; color: var(--text-bright); }
+.detail-en { font-size: 11px; color: var(--text-dim); margin-top: 3px; font-family: var(--mono); }
+.detail-desc { font-size: 12px; color: var(--text-dim); margin-bottom: 20px; line-height: 1.8; }
+
+.fields-table { width:100%; border-collapse:collapse; margin-bottom: 20px; }
+
+.fields-table th {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--text-dim);
+  text-align: left;
+  padding: 8px 12px;
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--mono);
+}
+
+.fields-table th:first-child { border-radius: 6px 0 0 0; }
+.fields-table th:last-child  { border-radius: 0 6px 0 0; }
+
+.fields-table td {
+  padding: 9px 12px;
+  font-size: 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.fields-table tr:last-child td { border-bottom: none; }
+.fields-table tr:hover td { background: var(--bg3); }
+
+.field-name { font-family: var(--mono); font-weight: 500; font-size: 12px; }
+.field-type {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-family: var(--mono);
+  white-space: nowrap;
+}
+
+.field-desc { color: var(--text-dim); font-size: 11px; line-height: 1.5; }
+
+.feed-chips { display:flex; gap:7px; flex-wrap:wrap; }
+.feed-chip {
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 11px;
+  border: 1px solid;
+}
+
+.schema-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 320px;
+  color: var(--border2);
+  font-size: 13px;
+  gap: 8px;
+}
+
+/* ══════════════════════════════════════════
+   WEEKLY TAB
+══════════════════════════════════════════ */
+.report-banner {
+  background: linear-gradient(135deg, var(--blue) 0%, #0A4FA8 100%);
+  border-radius: 12px;
+  padding: 22px 28px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: white;
+  box-shadow: 0 4px 16px rgba(26,111,216,0.25);
+}
+
+.rb-title { font-size: 16px; font-family: var(--serif); font-weight: 700; }
+.rb-sub   { font-size: 12px; opacity: 0.8; margin-top: 4px; }
+.rb-meta  { font-size: 11px; opacity: 0.7; font-family: var(--mono); }
+
+.sections-list { display:flex; flex-direction:column; gap:8px; margin-bottom: 24px; }
+
+.section-row {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 20px;
+  display: grid;
+  grid-template-columns: 44px 190px 1fr 70px;
+  gap: 14px;
+  align-items: center;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+
+.section-row:hover {
+  box-shadow: var(--shadow);
+  border-color: var(--border2);
+}
+
+.sec-num {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  display: flex; align-items:center; justify-content:center;
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--text-dim);
+}
+
+.sec-emoji-wrap { font-size: 20px; }
+.sec-name { font-size: 13px; font-weight: 700; color: var(--text-bright); font-family: var(--serif); }
+.sec-en   { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+.sec-desc { font-size: 12px; color: var(--text-dim); line-height: 1.6; }
+
+/* Google Sheets Update workflow */
+.gsheets-flow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.gsheet-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.gc-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px; height: 22px;
+  background: var(--blue);
+  color: white;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.gc-title  { font-size: 13px; font-weight: 700; color: var(--text-bright); margin-bottom: 4px; }
+.gc-sub    { font-size: 11px; color: var(--text-dim); margin-bottom: 10px; line-height: 1.5; }
+.gc-items  { display:flex; flex-direction:column; gap:5px; }
+.gc-item   { display:flex; gap:7px; align-items:flex-start; }
+.gc-dot    { width:4px; height:4px; border-radius:50%; background:var(--blue); margin-top:6px; flex-shrink:0; }
+.gc-text   { font-size: 11px; color: var(--text-dim); line-height:1.5; }
+
+/* ══════════════════════════════════════════
+   LONGTERM TAB
+══════════════════════════════════════════ */
+.phases-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.phase-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-top: 3px solid;
+  border-radius: 10px;
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.ph-period { font-size: 10px; margin-bottom: 5px; font-family: var(--mono); }
+.ph-title  { font-size: 14px; font-family: var(--serif); font-weight: 700; color: var(--text-bright); margin-bottom: 12px; }
+
+.milestone-list { display:flex; flex-direction:column; gap:8px; }
+.milestone-item { display:flex; gap:8px; align-items:flex-start; }
+.milestone-dot  { width:5px; height:5px; border-radius:50%; margin-top:6px; flex-shrink:0; }
+.milestone-text { font-size: 11px; color: var(--text-dim); line-height:1.5; }
+
+.assets-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.asset-card {
+  padding: 18px;
+  border-radius: 10px;
+  display: flex;
+  gap: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  box-shadow: var(--shadow-sm);
+}
+
+.asset-icon  { font-size: 26px; flex-shrink:0; }
+.asset-title { font-size: 13px; font-family: var(--serif); font-weight: 700; color: var(--text-bright); margin-bottom: 7px; }
+.asset-desc  { font-size: 11px; color: var(--text-dim); line-height: 1.7; }
+
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.tool-card {
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  box-shadow: var(--shadow-sm);
+}
+
+.tool-header { display:flex; align-items:center; gap:9px; margin-bottom:10px; }
+.tool-icon   { font-size: 18px; }
+.tool-cat    { font-size: 12px; font-weight: 700; color: var(--text-bright); }
+.tool-item   { display:flex; gap:7px; align-items:flex-start; margin-bottom:6px; }
+.tool-dot    { width:4px; height:4px; border-radius:50%; margin-top:6px; flex-shrink:0; }
+.tool-text   { font-size: 11px; color: var(--text-dim); line-height:1.5; }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width:5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius:3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo-area">
+      <!-- 游卡网络官方 Logo -->
+      <div style="display:flex;align-items:center;gap:14px;">
+        <img src="https://www.yokaverse.com/wp-content/themes/yokaverse/img/logo.png"
+             alt="游卡网络"
+             style="height:30px;width:auto;object-fit:contain;display:block;filter:brightness(0.15) saturate(0);"
+             onerror="this.style.display='none'">
+        <div style="width:1px;height:24px;background:var(--border2);"></div>
+        <div>
+          <div style="font-size:9px;font-weight:700;color:var(--text);font-family:var(--mono);letter-spacing:1.2px;">战略发展部</div>
+          <div style="font-size:8px;color:var(--text-dim);font-family:var(--mono);letter-spacing:0.5px;margin-top:1px;">STRATEGY DIVISION</div>
+        </div>
+      </div>
+      <div class="logo-text">
+        <div class="eyebrow">游卡网络 · 战略发展部 · STRATEGY INTEL</div>
+        <div class="title">数值卡牌品类情报数据库</div>
+        <div class="subtitle">Card Game Intelligence Platform · Powered by Sensor Tower</div>
+      </div>
+    </div>
+    <nav>
+      <button class="active" onclick="switchTab('overview',this)">总览</button>
+      <button onclick="switchTab('weekly_chart',this)">国区卡牌周畅销榜</button>
+      <button onclick="switchTab('market_monitor',this)">核心竞品市场表现</button>
+      <button onclick="switchTab('version_update',this)">竞品版本更新</button>
+      <button onclick="switchTab('monetization',this)">竞品付费体系</button>
+      <button onclick="switchTab('operations',this)">竞品运营联动</button>
+      <button onclick="switchTab('market_news',this)">其他市场资讯</button>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ══════════════════════ OVERVIEW ══════════════════════ -->
+<div id="tab-overview" class="tab active">
+
+  <!-- ── Hero Banner ── -->
+  <div style="background:linear-gradient(150deg,#FEFCF9 0%,#FFF7F7 55%,#FFF2F2 100%);border:1px solid #DDD8D0;border-left:5px solid #C8000A;border-radius:16px;padding:0;margin-bottom:20px;box-shadow:0 6px 28px rgba(200,0,10,0.09),0 2px 8px rgba(40,20,10,0.07);overflow:hidden;position:relative;">
+    <!-- Subtle decorative corner shape -->
+    <div style="position:absolute;top:0;right:0;width:220px;height:220px;background:radial-gradient(circle at 100% 0%,rgba(200,0,10,0.05) 0%,transparent 65%);pointer-events:none;"></div>
+    <!-- Red accent stripe top -->
+    <div style="height:3px;background:linear-gradient(90deg,#C8000A 0%,#FF5555 40%,rgba(200,0,10,0.1) 100%);"></div>
+
+    <div style="padding:26px 30px 24px;">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;">
+
+        <!-- Left: Yoka branding + title -->
+        <div style="flex:1;min-width:280px;">
+
+          <!-- Official Yoka logo + dept label -->
+          <div style="display:inline-flex;align-items:center;gap:14px;padding:0;margin-bottom:20px;">
+            <img src="https://www.yokaverse.com/wp-content/themes/yokaverse/img/logo.png"
+                 alt="游卡网络"
+                 style="height:36px;width:auto;display:block;object-fit:contain;filter:brightness(0.15) saturate(0);"
+                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+            <!-- Fallback if logo fails to load -->
+            <div style="display:none;background:linear-gradient(135deg,#C8000A,#8B0008);border-radius:7px;width:36px;height:36px;align-items:center;justify-content:center;flex-shrink:0;">
+              <span style="font-size:15px;font-weight:900;color:#fff;font-family:var(--serif);">游</span>
+            </div>
+            <div style="width:1px;height:28px;background:var(--border2);"></div>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:var(--text-bright);font-family:var(--mono);letter-spacing:1.2px;">战略发展部</div>
+              <div style="font-size:9px;color:var(--text-dim);font-family:var(--mono);letter-spacing:0.5px;margin-top:2px;">STRATEGY DIVISION</div>
+            </div>
+          </div>
+
+          <div style="font-size:26px;font-family:var(--serif);font-weight:900;color:var(--text-bright);line-height:1.2;margin-bottom:8px;">数值卡牌品类<br><span style="color:#C8000A;">竞品情报数据库</span></div>
+          <div style="font-size:12px;color:var(--text-dim);line-height:1.9;max-width:480px;">服务游卡网络旗下全部数值卡牌产品 · 战略发展部统一运营<br>持续追踪卡牌赛道竞品动态，支撑产品立项与运营决策</div>
+
+          <!-- Yoka products row -->
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;align-items:center;">
+            <span style="font-size:9px;color:var(--text-dim);font-family:var(--mono);letter-spacing:1px;">服务产品</span>
+            <span style="padding:3px 10px;background:#FFECEC;border:1px solid #F0C0C0;border-radius:4px;font-size:10px;color:#C8000A;font-family:var(--serif);font-weight:600;">三国杀名将传</span>
+            <span style="padding:3px 10px;background:#FFECEC;border:1px solid #F0C0C0;border-radius:4px;font-size:10px;color:#C8000A;font-family:var(--serif);font-weight:600;">指间山海</span>
+            <span style="padding:3px 10px;background:#FFECEC;border:1px solid #F0C0C0;border-radius:4px;font-size:10px;color:#C8000A;font-family:var(--serif);font-weight:600;">自在西游</span>
+            <span style="padding:3px 10px;background:#FFECEC;border:1px solid #F0C0C0;border-radius:4px;font-size:10px;color:#C8000A;font-family:var(--serif);font-weight:600;">元夜十二谈</span>
+            <span style="padding:3px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:4px;font-size:10px;color:var(--text-dim);font-family:var(--mono);">及未来新项目</span>
+          </div>
+        </div>
+
+        <!-- Right: ST logo + stats -->
+        <div style="display:flex;flex-direction:column;gap:12px;align-items:flex-end;">
+
+          <!-- Sensor Tower badge -->
+          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:16px 20px;text-align:center;min-width:160px;">
+            <div style="font-size:9px;color:var(--text-dim);font-family:var(--mono);letter-spacing:1.5px;margin-bottom:10px;">核心数据平台</div>
+            <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:8px;">
+              <div style="background:#FF6B35;border-radius:6px;padding:5px 10px;display:flex;align-items:center;gap:6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span style="font-size:12px;font-weight:800;color:#fff;letter-spacing:0.5px;font-family:var(--mono);">Sensor Tower</span>
+              </div>
+            </div>
+            <div style="font-size:10px;color:var(--text-dim);font-family:var(--mono);">每周数据同步</div>
+          </div>
+
+          <!-- Stats -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div style="background:#FFECEC;border:1px solid #F0C0C0;border-radius:10px;padding:12px 14px;text-align:center;">
+              <div style="font-size:26px;font-weight:900;color:#C8000A;font-family:var(--serif);">12</div>
+              <div style="font-size:9px;color:#C8000A;opacity:0.7;margin-top:2px;font-family:var(--mono);">追踪竞品</div>
+            </div>
+            <div style="background:#FFECEC;border:1px solid #F0C0C0;border-radius:10px;padding:12px 14px;text-align:center;">
+              <div style="font-size:26px;font-weight:900;color:#C8000A;font-family:var(--serif);">4</div>
+              <div style="font-size:9px;color:#C8000A;opacity:0.7;margin-top:2px;font-family:var(--mono);">竞品级别</div>
+            </div>
+            <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px 14px;text-align:center;">
+              <div style="font-size:26px;font-weight:900;color:var(--text-bright);font-family:var(--serif);">6</div>
+              <div style="font-size:9px;color:var(--text-dim);margin-top:2px;font-family:var(--mono);">情报模块</div>
+            </div>
+            <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px 14px;text-align:center;">
+              <div style="font-size:16px;font-weight:900;color:var(--text-bright);font-family:var(--serif);">每周</div>
+              <div style="font-size:9px;color:var(--text-dim);margin-top:2px;font-family:var(--mono);">更新频率</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 6 Module Nav Cards ── -->
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;">
+
+    <div onclick="document.querySelectorAll('nav button')[1].click()" style="background:#fff;border:1px solid var(--border);border-top:3px solid #FF6B35;border-radius:12px;padding:18px 20px;cursor:pointer;box-shadow:var(--shadow-sm);transition:box-shadow 0.15s;" onmouseover="this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.boxShadow='var(--shadow-sm)'">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <div style="background:#FF6B35;border-radius:7px;padding:4px 7px;display:inline-flex;align-items:center;gap:4px;flex-shrink:0;">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span style="font-size:9px;font-weight:700;color:#fff;font-family:var(--mono);">ST</span>
+        </div>
+        <div style="font-size:12px;font-family:var(--serif);font-weight:700;color:var(--text-bright);">国区卡牌周畅销榜</div>
+      </div>
+      <div style="font-size:11px;color:var(--text-dim);line-height:1.7;">国区 iOS 卡牌品类 TOP 100 周畅销榜 · 收入 / 下载 / DAU 周环比变化 · 游卡产品高亮</div>
+      <div style="margin-top:10px;font-size:10px;color:#FF6B35;font-family:var(--mono);">Sensor Tower 每周更新 →</div>
+    </div>
+
+    <div onclick="document.querySelectorAll('nav button')[2].click()" style="background:#fff;border:1px solid var(--border);border-top:3px solid #C8000A;border-radius:12px;padding:18px 20px;cursor:pointer;box-shadow:var(--shadow-sm);transition:box-shadow 0.15s;" onmouseover="this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.boxShadow='var(--shadow-sm)'">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <div style="width:32px;height:32px;background:#FFECEC;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">📡</div>
+        <div style="font-size:12px;font-family:var(--serif);font-weight:700;color:var(--text-bright);">核心竞品市场表现</div>
+      </div>
+      <div style="font-size:11px;color:var(--text-dim);line-height:1.7;">赛道异动监控（±30% 阈值预警）+ L1–L4 分级竞品市场数据周动态</div>
+      <div style="margin-top:10px;font-size:10px;color:#C8000A;font-family:var(--mono);">ST 分组数据 每周更新 →</div>
+    </div>
+
+    <div onclick="document.querySelectorAll('nav button')[3].click()" style="background:#fff;border:1px solid var(--border);border-top:3px solid #3A4556;border-radius:12px;padding:18px 20px;cursor:pointer;box-shadow:var(--shadow-sm);transition:box-shadow 0.15s;" onmouseover="this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.boxShadow='var(--shadow-sm)'">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <div style="width:32px;height:32px;background:var(--bg3);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">🔄</div>
+        <div style="font-size:12px;font-family:var(--serif);font-weight:700;color:var(--text-bright);">竞品版本更新</div>
+      </div>
+      <div style="font-size:11px;color:var(--text-dim);line-height:1.7;">L1–L2 竞品每次版本更新内容、策略意图、可借鉴要点结构化记录</div>
+      <div style="margin-top:10px;font-size:10px;color:#3A4556;font-family:var(--mono);">人工录入 每周归档 →</div>
+    </div>
+
+    <div onclick="document.querySelectorAll('nav button')[4].click()" style="background:#fff;border:1px solid var(--border);border-top:3px solid #6040C0;border-radius:12px;padding:18px 20px;cursor:pointer;box-shadow:var(--shadow-sm);transition:box-shadow 0.15s;" onmouseover="this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.boxShadow='var(--shadow-sm)'">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <div style="width:32px;height:32px;background:var(--purple-bg);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">💰</div>
+        <div style="font-size:12px;font-family:var(--serif);font-weight:700;color:var(--text-bright);">竞品付费体系</div>
+      </div>
+      <div style="font-size:11px;color:var(--text-dim);line-height:1.7;">定价锚点演变 · 月卡/首充/礼包结构 · 抽卡费用 · 通行证体系横向对比</div>
+      <div style="margin-top:10px;font-size:10px;color:#6040C0;font-family:var(--mono);">持续积累 横向对比 →</div>
+    </div>
+
+    <div onclick="document.querySelectorAll('nav button')[5].click()" style="background:#fff;border:1px solid var(--border);border-top:3px solid #1A8A50;border-radius:12px;padding:18px 20px;cursor:pointer;box-shadow:var(--shadow-sm);transition:box-shadow 0.15s;" onmouseover="this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.boxShadow='var(--shadow-sm)'">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <div style="width:32px;height:32px;background:var(--green-bg);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">🎭</div>
+        <div style="font-size:12px;font-family:var(--serif);font-weight:700;color:var(--text-bright);">竞品运营联动</div>
+      </div>
+      <div style="font-size:11px;color:var(--text-dim);line-height:1.7;">IP 联动节点 · 活动日历 · 买量素材动向 · 节假日运营节奏规律</div>
+      <div style="margin-top:10px;font-size:10px;color:#1A8A50;font-family:var(--mono);">月度运营日历 →</div>
+    </div>
+
+    <div onclick="document.querySelectorAll('nav button')[6].click()" style="background:#fff;border:1px solid var(--border);border-top:3px solid #8A3020;border-radius:12px;padding:18px 20px;cursor:pointer;box-shadow:var(--shadow-sm);transition:box-shadow 0.15s;" onmouseover="this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.boxShadow='var(--shadow-sm)'">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <div style="width:32px;height:32px;background:#F5EAE8;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">📰</div>
+        <div style="font-size:12px;font-family:var(--serif);font-weight:700;color:var(--text-bright);">其他市场资讯</div>
+      </div>
+      <div style="font-size:11px;color:var(--text-dim);line-height:1.7;">新游雷达 · 厂商动态 · 渠道政策 · 目标圈层舆情 · 本周战略启示</div>
+      <div style="margin-top:10px;font-size:10px;color:#8A3020;font-family:var(--mono);">每周综合整理 →</div>
+    </div>
+
+  </div>
+
+  <!-- ── 本周情报速览 + 更新流程 ── -->
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:14px;">
+
+    <div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:20px 24px;box-shadow:var(--shadow-sm);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div style="font-size:11px;font-weight:700;color:var(--text-dim);font-family:var(--mono);letter-spacing:2px;">THIS WEEK · 本周情报速览</div>
+        <span style="padding:2px 8px;background:#FFECEC;color:#C8000A;border:1px solid #F0B0B0;border-radius:4px;font-size:10px;font-family:var(--mono);">2025 W10</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+        <div style="background:var(--bg3);border-radius:8px;padding:14px;border-left:3px solid #C8000A;">
+          <div style="font-size:10px;font-weight:700;color:#C8000A;font-family:var(--mono);margin-bottom:6px;">🔴 优先情报</div>
+          <div style="font-size:11px;color:var(--text-dim);">— 本周暂无 · 待录入 —</div>
+        </div>
+        <div style="background:var(--bg3);border-radius:8px;padding:14px;border-left:3px solid var(--blue);">
+          <div style="font-size:10px;font-weight:700;color:var(--blue);font-family:var(--mono);margin-bottom:6px;">🔄 版本更新</div>
+          <div style="font-size:11px;color:var(--text-dim);">— 本周暂无 · 待录入 —</div>
+        </div>
+        <div style="background:var(--bg3);border-radius:8px;padding:14px;border-left:3px solid var(--green);">
+          <div style="font-size:10px;font-weight:700;color:var(--green);font-family:var(--mono);margin-bottom:6px;">💡 战略启示</div>
+          <div style="font-size:11px;color:var(--text-dim);">— 本周暂无 · 待录入 —</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:20px 20px;box-shadow:var(--shadow-sm);">
+      <div style="font-size:11px;font-weight:700;color:var(--text-dim);font-family:var(--mono);letter-spacing:2px;margin-bottom:14px;">WEEKLY CYCLE</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:28px;height:28px;background:#FFECEC;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#C8000A;font-family:var(--mono);flex-shrink:0;">一</div>
+          <div style="font-size:11px;color:var(--text);">信息采集</div>
+        </div>
+        <div style="margin-left:14px;width:1px;height:8px;background:var(--border);"></div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:28px;height:28px;background:#FFECEC;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#C8000A;font-family:var(--mono);flex-shrink:0;">三</div>
+          <div style="font-size:11px;color:var(--text);">录入 ST 数据</div>
+        </div>
+        <div style="margin-left:14px;width:1px;height:8px;background:var(--border);"></div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:28px;height:28px;background:#FFECEC;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#C8000A;font-family:var(--mono);flex-shrink:0;">四</div>
+          <div style="font-size:11px;color:var(--text);">分析师研判</div>
+        </div>
+        <div style="margin-left:14px;width:1px;height:8px;background:var(--border);"></div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:28px;height:28px;background:#C8000A;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;font-family:var(--mono);flex-shrink:0;">五</div>
+          <div style="font-size:11px;color:var(--text);font-weight:600;">周报发布 ✓</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- ══════════════════════ MARKET MONITOR ══════════════════════ -->
+<div id="tab-market_monitor" class="tab">
+
+  <!-- Page header -->
+  <div style="background:linear-gradient(135deg,#424650 0%,#2E3038 55%,#252830 100%);border-radius:14px;padding:22px 28px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 20px rgba(20,18,28,0.18);">
+    <div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:7px;">
+        <div style="background:#FF6B35;border-radius:6px;padding:3px 9px;display:inline-flex;align-items:center;gap:5px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span style="font-size:10px;font-weight:700;color:#fff;font-family:var(--mono);">Sensor Tower</span>
+        </div>
+        <span style="font-size:10px;letter-spacing:2px;color:rgba(255,255,255,0.5);font-family:var(--mono);">核心竞品市场表现 · 周动态</span>
+      </div>
+      <div style="font-size:17px;font-family:var(--serif);font-weight:700;color:#fff;">指间山海 · 竞品市场情报中心</div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.5);margin-top:4px;">每周从 Sensor Tower 同步 · 分赛道异动监控 & 分级竞品追踪两个视角</div>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:12px 18px;text-align:center;">
+        <div style="font-size:22px;font-weight:800;color:#FFD060;font-family:var(--serif);">1</div>
+        <div style="font-size:10px;color:rgba(255,255,255,0.5);margin-top:2px;">L1 竞品</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:12px 18px;text-align:center;">
+        <div style="font-size:22px;font-weight:800;color:#A0C8FF;font-family:var(--serif);">11</div>
+        <div style="font-size:10px;color:rgba(255,255,255,0.5);margin-top:2px;">L2–L4 竞品</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sub-tab switcher -->
+  <div style="display:flex;gap:8px;margin-bottom:20px;border-bottom:2px solid var(--border);padding-bottom:0;">
+    <button id="mm-sub-btn-anomaly" onclick="switchMMSub('anomaly')" style="padding:9px 18px;background:var(--blue-bg);border:1px solid var(--blue-border);border-bottom:2px solid var(--blue);color:var(--blue);border-radius:8px 8px 0 0;font-size:12px;font-family:var(--sans);font-weight:600;cursor:pointer;margin-bottom:-2px;">📡 赛道异动监控</button>
+    <button id="mm-sub-btn-rivals" onclick="switchMMSub('rivals')" style="padding:9px 18px;background:transparent;border:1px solid transparent;border-bottom:2px solid transparent;color:var(--text-dim);border-radius:8px 8px 0 0;font-size:12px;font-family:var(--sans);cursor:pointer;margin-bottom:-2px;">🎯 分级竞品追踪</button>
+  </div>
+
+  <!-- Sub: Anomaly Monitor -->
+  <div id="mm-sub-anomaly">
+    <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin-bottom:16px;box-shadow:var(--shadow-sm);">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+        <div style="width:8px;height:8px;background:var(--blue);border-radius:50%;"></div>
+        <div style="font-size:13px;font-family:var(--serif);font-weight:700;color:var(--text-bright);">本周赛道数据异动产品</div>
+        <span style="margin-left:auto;font-size:10px;color:var(--text-dim);font-family:var(--mono);">阈值：收入/下载/DAU 任一指标 PoP ≥ ±30%</span>
+      </div>
+      <div style="background:var(--bg3);border-radius:8px;padding:32px;text-align:center;color:var(--text-dim);font-size:12px;">
+        <div style="font-size:28px;margin-bottom:8px;">📡</div>
+        <div style="font-family:var(--serif);font-size:14px;color:var(--text);margin-bottom:6px;">等待本周数据</div>
+        <div>每周从 Sensor Tower 导出国区 iOS 卡牌品类榜单后，将异动产品粘贴至此处，自动高亮关注标的</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+      <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px 20px;box-shadow:var(--shadow-sm);">
+        <div style="font-size:11px;font-weight:700;color:var(--green);font-family:var(--mono);letter-spacing:1px;margin-bottom:12px;">↑ 本周收入异常拉升（≥+30%）</div>
+        <div style="font-size:11px;color:var(--text-dim);line-height:1.8;">
+          待数据录入 · 关注触发原因：<br>
+          · 头部IP联动上线<br>
+          · 限定抽卡池开启<br>
+          · 节假日运营活动<br>
+          · 新版本大更新
+        </div>
+      </div>
+      <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px 20px;box-shadow:var(--shadow-sm);">
+        <div style="font-size:11px;font-weight:700;color:var(--red);font-family:var(--mono);letter-spacing:1px;margin-bottom:12px;">↓ 本周收入异常下滑（≤-30%）</div>
+        <div style="font-size:11px;color:var(--text-dim);line-height:1.8;">
+          待数据录入 · 关注触发原因：<br>
+          · 版本更新内容乏力<br>
+          · 玩家情绪恶化<br>
+          · 竞品大版本挤压<br>
+          · 赛季间歇期低谷
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sub: Rival Tracking -->
+  <div id="mm-sub-rivals" style="display:none;">
+
+    <!-- Competitor level legend -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px;">
+      <div style="background:#FDF3E0;border:1px solid #F0D080;border-left:4px solid #B07820;border-radius:10px;padding:12px 14px;">
+        <div style="font-size:10px;font-weight:700;color:#B07820;font-family:var(--mono);margin-bottom:5px;">L1 · 直接威胁</div>
+        <div style="font-size:12px;font-weight:700;color:var(--text-bright);font-family:var(--serif);">西游：笔绘西行</div>
+        <div style="font-size:10px;color:var(--text-dim);margin-top:3px;">最相似品类定位 · 每周深度追踪</div>
+      </div>
+      <div style="background:#EAF2FF;border:1px solid #A8C8F8;border-left:4px solid #1A6FD8;border-radius:10px;padding:12px 14px;">
+        <div style="font-size:10px;font-weight:700;color:#1A6FD8;font-family:var(--mono);margin-bottom:5px;">L2 · 核心竞品</div>
+        <div style="font-size:12px;font-weight:700;color:var(--text-bright);font-family:var(--serif);">5款</div>
+        <div style="font-size:10px;color:var(--text-dim);margin-top:3px;">阴阳师 / 伊瑟 / 第七史诗 等</div>
+      </div>
+      <div style="background:#F0EEFF;border:1px solid #C0B0F0;border-left:4px solid #6040C0;border-radius:10px;padding:12px 14px;">
+        <div style="font-size:10px;font-weight:700;color:#6040C0;font-family:var(--mono);margin-bottom:5px;">L3 · 参照竞品</div>
+        <div style="font-size:12px;font-weight:700;color:var(--text-bright);font-family:var(--serif);">3款</div>
+        <div style="font-size:10px;color:var(--text-dim);margin-top:3px;">龙族 / 剑与远征 / 星穹铁道</div>
+      </div>
+      <div style="background:#E8F8EE;border:1px solid #90D8B0;border-left:4px solid #1A8A50;border-radius:10px;padding:12px 14px;">
+        <div style="font-size:10px;font-weight:700;color:#1A8A50;font-family:var(--mono);margin-bottom:5px;">L4 · 观察产品</div>
+        <div style="font-size:12px;font-weight:700;color:var(--text-bright);font-family:var(--serif);">3款</div>
+        <div style="font-size:10px;color:var(--text-dim);margin-top:3px;">保卫向日葵 / 蔚蓝星球 / 遗弃之地</div>
+      </div>
+    </div>
+
+    <!-- Competitor cards -->
+    <div id="rival-cards-container"></div>
+
+    <!-- Data pending notice -->
+    <div style="background:var(--bg3);border:1px dashed var(--border2);border-radius:10px;padding:20px;text-align:center;margin-top:16px;">
+      <div style="font-size:12px;color:var(--text-dim);">📋 每周将 Sensor Tower 分组数据粘贴后，上方各竞品卡片将自动更新本周收入、下载量、DAU 及周环比变化</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════ VERSION UPDATE ══════════════════════ -->
+<div id="tab-version_update" class="tab">
+
+  <div style="background:linear-gradient(135deg,#424650 0%,#2E3038 55%,#252830 100%);border-radius:14px;padding:22px 28px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 20px rgba(20,18,28,0.18);">
+    <div>
+      <div style="font-size:10px;letter-spacing:2px;color:rgba(255,255,255,0.45);font-family:var(--mono);margin-bottom:6px;">COMPETITOR INTEL · 竞品版本追踪</div>
+      <div style="font-size:17px;font-family:var(--serif);font-weight:700;color:#fff;">竞品版本更新</div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.5);margin-top:4px;">记录 L1–L2 竞品每次版本更新内容、策略意图与可借鉴要点</div>
+    </div>
+    <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:8px 16px;">
+      <div style="font-size:10px;color:rgba(255,255,255,0.45);font-family:var(--mono);">本周更新记录</div>
+      <div style="font-size:22px;font-weight:800;color:#FFD060;font-family:var(--serif);">0</div>
+    </div>
+  </div>
+
+  <!-- Filter bar -->
+  <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;">
+    <span style="font-size:11px;color:var(--text-dim);align-self:center;font-family:var(--mono);">筛选竞品：</span>
+    <button onclick="filterVersions('all',this)" style="padding:5px 12px;background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border);border-radius:20px;font-size:11px;cursor:pointer;" class="filter-active-btn">全部</button>
+    <button onclick="filterVersions('L1',this)" style="padding:5px 12px;background:#FDF3E0;color:#B07820;border:1px solid #F0D080;border-radius:20px;font-size:11px;cursor:pointer;">L1</button>
+    <button onclick="filterVersions('L2',this)" style="padding:5px 12px;background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border);border-radius:20px;font-size:11px;cursor:pointer;opacity:0.5;">L2</button>
+    <button onclick="filterVersions('L3',this)" style="padding:5px 12px;background:#F0EEFF;color:#6040C0;border:1px solid #C0B0F0;border-radius:20px;font-size:11px;cursor:pointer;opacity:0.5;">L3</button>
+  </div>
+
+  <!-- Entry template note -->
+  <div style="background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:14px;overflow:hidden;box-shadow:var(--shadow-sm);">
+    <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;background:var(--bg3);">
+      <div style="font-size:10px;font-weight:700;color:var(--text-dim);font-family:var(--mono);letter-spacing:1px;">录入模板 · 每条版本更新记录</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-bottom:1px solid var(--border);">
+      <div style="padding:14px 18px;border-right:1px solid var(--border);">
+        <div style="font-size:10px;color:var(--text-dim);font-family:var(--mono);margin-bottom:5px;">基础信息</div>
+        <div style="font-size:11px;color:var(--text);line-height:1.9;">竞品名称 · 级别<br>版本号 · 更新日期<br>更新类型标签</div>
+      </div>
+      <div style="padding:14px 18px;border-right:1px solid var(--border);">
+        <div style="font-size:10px;color:var(--text-dim);font-family:var(--mono);margin-bottom:5px;">内容描述</div>
+        <div style="font-size:11px;color:var(--text);line-height:1.9;">新增角色/内容<br>系统机制变更<br>付费体系变化</div>
+      </div>
+      <div style="padding:14px 18px;">
+        <div style="font-size:10px;color:var(--blue);font-family:var(--mono);margin-bottom:5px;font-weight:700;">战略研判 ← 核心价值</div>
+        <div style="font-size:11px;color:var(--text);line-height:1.9;">更新背后的业务意图<br>玩家反馈定性<br>对指间山海的启示</div>
+      </div>
+    </div>
+    <div style="padding:14px 20px;display:flex;align-items:center;gap:10px;">
+      <div style="width:8px;height:8px;background:#C0C8D0;border-radius:50%;"></div>
+      <div style="font-size:11px;color:var(--text-dim);">本周暂无版本更新记录 · 请在收到 Sensor Tower 数据后补充录入</div>
+    </div>
+  </div>
+
+  <!-- Archived entries placeholder -->
+  <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px 24px;box-shadow:var(--shadow-sm);">
+    <div style="font-size:12px;font-family:var(--serif);font-weight:700;color:var(--text-bright);margin-bottom:14px;">历史版本记录归档</div>
+    <div style="background:var(--bg3);border-radius:8px;padding:24px;text-align:center;color:var(--text-dim);font-size:11px;">
+      <div style="font-size:24px;margin-bottom:8px;">📂</div>
+      历史版本记录将按时间倒序展示于此 · 支持按竞品筛选查看
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════ MONETIZATION ══════════════════════ -->
+<div id="tab-monetization" class="tab">
+
+  <div style="background:linear-gradient(135deg,#424650 0%,#2E3038 55%,#252830 100%);border-radius:14px;padding:22px 28px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 20px rgba(20,18,28,0.18);">
+    <div>
+      <div style="font-size:10px;letter-spacing:2px;color:rgba(255,255,255,0.45);font-family:var(--mono);margin-bottom:6px;">MONETIZATION INTEL · 付费体系情报</div>
+      <div style="font-size:17px;font-family:var(--serif);font-weight:700;color:#fff;">竞品付费体系</div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.5);margin-top:4px;">追踪定价锚点变化、付费内容设计、首充/月卡/礼包结构演变</div>
+    </div>
+  </div>
+
+  <!-- Competitor monetization cards -->
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px;">
+    <div id="mono-l1" style="background:#fff;border:1px solid #F0D080;border-top:3px solid #B07820;border-radius:12px;padding:18px;box-shadow:var(--shadow-sm);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div style="font-size:12px;font-family:var(--serif);font-weight:700;color:var(--text-bright);">西游：笔绘西行</div>
+        <span style="padding:2px 7px;background:#FDF3E0;color:#B07820;border:1px solid #F0D080;border-radius:4px;font-size:10px;font-family:var(--mono);">L1</span>
+      </div>
+      <div id="mono-l1-content">
+        <div style="font-size:10px;color:var(--text-dim);font-family:var(--mono);margin-bottom:6px;letter-spacing:1px;">付费结构追踪</div>
+        <div style="font-size:11px;color:var(--text-dim);line-height:1.8;">月卡 · 首充 · 限定礼包<br>抽卡定价 · 通行证体系<br><span style="color:var(--border2)">— 待补充 —</span></div>
+      </div>
+    </div>
+    <div style="background:#fff;border:1px solid #A8C8F8;border-top:3px solid #1A6FD8;border-radius:12px;padding:18px;box-shadow:var(--shadow-sm);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div style="font-size:12px;font-family:var(--serif);font-weight:700;color:var(--text-bright);">阴阳师 · 伊瑟</div>
+        <span style="padding:2px 7px;background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border);border-radius:4px;font-size:10px;font-family:var(--mono);">L2</span>
+      </div>
+      <div style="font-size:11px;color:var(--text-dim);line-height:1.8;">月卡 · 首充 · 限定礼包<br>抽卡定价 · 通行证体系<br><span style="color:var(--border2)">— 待补充 —</span></div>
+    </div>
+    <div style="background:#fff;border:1px solid #C0B0F0;border-top:3px solid #6040C0;border-radius:12px;padding:18px;box-shadow:var(--shadow-sm);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div style="font-size:12px;font-family:var(--serif);font-weight:700;color:var(--text-bright);">星穹铁道 · 龙族</div>
+        <span style="padding:2px 7px;background:#F0EEFF;color:#6040C0;border:1px solid #C0B0F0;border-radius:4px;font-size:10px;font-family:var(--mono);">L3</span>
+      </div>
+      <div style="font-size:11px;color:var(--text-dim);line-height:1.8;">月卡 · 首充 · 限定礼包<br>抽卡定价 · 通行证体系<br><span style="color:var(--border2)">— 待补充 —</span></div>
+    </div>
+  </div>
+
+  <!-- Pricing comparison table -->
+  <div style="background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:var(--shadow-sm);">
+    <div style="padding:16px 20px;border-bottom:1px solid var(--border);background:var(--bg3);">
+      <div style="font-size:13px;font-family:var(--serif);font-weight:700;color:var(--text-bright);">付费产品定价横向对比</div>
+      <div style="font-size:11px;color:var(--text-dim);margin-top:3px;">月卡 / 首充 / 单次抽卡费用 / 礼包价格带分布</div>
+    </div>
+    <table style="width:100%;border-collapse:collapse;">
+      <thead>
+        <tr style="background:var(--bg3);">
+          <th style="padding:10px 16px;text-align:left;font-size:10px;color:var(--text-dim);font-family:var(--mono);border-bottom:1px solid var(--border);font-weight:500;">竞品</th>
+          <th style="padding:10px 16px;text-align:center;font-size:10px;color:var(--text-dim);font-family:var(--mono);border-bottom:1px solid var(--border);font-weight:500;">月卡</th>
+          <th style="padding:10px 16px;text-align:center;font-size:10px;color:var(--text-dim);font-family:var(--mono);border-bottom:1px solid var(--border);font-weight:500;">首充</th>
+          <th style="padding:10px 16px;text-align:center;font-size:10px;color:var(--text-dim);font-family:var(--mono);border-bottom:1px solid var(--border);font-weight:500;">单抽费用</th>
+          <th style="padding:10px 16px;text-align:center;font-size:10px;color:var(--text-dim);font-family:var(--mono);border-bottom:1px solid var(--border);font-weight:500;">通行证</th>
+          <th style="padding:10px 16px;text-align:left;font-size:10px;color:var(--text-dim);font-family:var(--mono);border-bottom:1px solid var(--border);font-weight:500;">近期变化</th>
+        </tr>
+      </thead>
+      <tbody id="mono-table-body">
+        <tr><td colspan="6" style="padding:28px;text-align:center;color:var(--text-dim);font-size:11px;">— 待录入 —</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- ══════════════════════ OPERATIONS ══════════════════════ -->
+<div id="tab-operations" class="tab">
+
+  <div style="background:linear-gradient(135deg,#424650 0%,#2E3038 55%,#252830 100%);border-radius:14px;padding:22px 28px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 20px rgba(20,18,28,0.18);">
+    <div>
+      <div style="font-size:10px;letter-spacing:2px;color:rgba(255,255,255,0.45);font-family:var(--mono);margin-bottom:6px;">OPERATIONS INTEL · 运营联动情报</div>
+      <div style="font-size:17px;font-family:var(--serif);font-weight:700;color:#fff;">竞品运营联动</div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.5);margin-top:4px;">IP联动 · 节假日活动 · 赛季更替 · 买量素材动向 · 社媒热点运营</div>
+    </div>
+  </div>
+
+  <!-- Calendar view placeholder -->
+  <div style="background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:14px;overflow:hidden;box-shadow:var(--shadow-sm);">
+    <div style="padding:16px 20px;border-bottom:1px solid var(--border);background:var(--bg3);display:flex;align-items:center;justify-content:space-between;">
+      <div style="font-size:13px;font-family:var(--serif);font-weight:700;color:var(--text-bright);">3月运营日历</div>
+      <span style="font-size:10px;color:var(--text-dim);font-family:var(--mono);">记录竞品活动节点 · 规避撞期</span>
+    </div>
+    <div style="padding:18px 20px;">
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:10px;">
+        <div style="text-align:center;font-size:10px;color:var(--text-dim);font-family:var(--mono);padding:4px;">一</div>
+        <div style="text-align:center;font-size:10px;color:var(--text-dim);font-family:var(--mono);padding:4px;">二</div>
+        <div style="text-align:center;font-size:10px;color:var(--text-dim);font-family:var(--mono);padding:4px;">三</div>
+        <div style="text-align:center;font-size:10px;color:var(--text-dim);font-family:var(--mono);padding:4px;">四</div>
+        <div style="text-align:center;font-size:10px;color:var(--text-dim);font-family:var(--mono);padding:4px;">五</div>
+        <div style="text-align:center;font-size:10px;color:var(--text-dim);font-family:var(--mono);padding:4px;color:#C02030;">六</div>
+        <div style="text-align:center;font-size:10px;color:var(--text-dim);font-family:var(--mono);padding:4px;color:#C02030;">日</div>
+      </div>
+      <div id="ops-calendar" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;"></div>
+    </div>
+  </div>
+
+  <!-- IP联动追踪 -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+    <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px 20px;box-shadow:var(--shadow-sm);">
+      <div style="font-size:12px;font-family:var(--serif);font-weight:700;color:var(--text-bright);margin-bottom:12px;">🎭 近期 IP 联动记录</div>
+      <div style="font-size:11px;color:var(--text-dim);background:var(--bg3);border-radius:8px;padding:16px;text-align:center;">
+        记录竞品 IP 联动情况<br>联动对象 · 持续周期 · 收入反应<br>— 待录入 —
+      </div>
+    </div>
+    <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px 20px;box-shadow:var(--shadow-sm);">
+      <div style="font-size:12px;font-family:var(--serif);font-weight:700;color:var(--text-bright);margin-bottom:12px;">📣 买量素材动向</div>
+      <div style="font-size:11px;color:var(--text-dim);background:var(--bg3);border-radius:8px;padding:16px;text-align:center;">
+        竞品当周主推买量素材钩子<br>渠道侧重 · 投放力度变化<br>— 待录入 —
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════ MARKET NEWS ══════════════════════ -->
+<div id="tab-market_news" class="tab">
+
+  <div style="background:linear-gradient(135deg,#424650 0%,#2E3038 55%,#252830 100%);border-radius:14px;padding:22px 28px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 20px rgba(20,18,28,0.18);">
+    <div>
+      <div style="font-size:10px;letter-spacing:2px;color:rgba(255,255,255,0.45);font-family:var(--mono);margin-bottom:6px;">MARKET INTEL · 市场资讯</div>
+      <div style="font-size:17px;font-family:var(--serif);font-weight:700;color:#fff;">其他市场资讯</div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.5);margin-top:4px;">行业动态 · 新游预警 · 厂商战略 · 渠道政策 · 用户舆情精选</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+    <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px 20px;box-shadow:var(--shadow-sm);">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+        <div style="width:28px;height:28px;background:var(--red-bg);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;">🚀</div>
+        <div style="font-size:12px;font-family:var(--serif);font-weight:700;color:var(--text-bright);">新游雷达</div>
+      </div>
+      <div style="font-size:11px;color:var(--text-dim);background:var(--bg3);border-radius:8px;padding:16px;">
+        本周值得关注的新游曝光 / TF / 新品发布<br>— 待录入 —
+      </div>
+    </div>
+    <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px 20px;box-shadow:var(--shadow-sm);">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+        <div style="width:28px;height:28px;background:var(--gold-bg);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;">🏭</div>
+        <div style="font-size:12px;font-family:var(--serif);font-weight:700;color:var(--text-bright);">厂商动态</div>
+      </div>
+      <div style="font-size:11px;color:var(--text-dim);background:var(--bg3);border-radius:8px;padding:16px;">
+        竞对厂商人事变动 / 投融资 / 新项目曝光<br>— 待录入 —
+      </div>
+    </div>
+    <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px 20px;box-shadow:var(--shadow-sm);">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+        <div style="width:28px;height:28px;background:var(--blue-bg);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;">📱</div>
+        <div style="font-size:12px;font-family:var(--serif);font-weight:700;color:var(--text-bright);">渠道政策变化</div>
+      </div>
+      <div style="font-size:11px;color:var(--text-dim);background:var(--bg3);border-radius:8px;padding:16px;">
+        App Store / TapTap / 抖音买量规则变化<br>— 待录入 —
+      </div>
+    </div>
+    <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px 20px;box-shadow:var(--shadow-sm);">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+        <div style="width:28px;height:28px;background:var(--purple-bg);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;">💬</div>
+        <div style="font-size:12px;font-family:var(--serif);font-weight:700;color:var(--text-bright);">玩家舆情精选</div>
+      </div>
+      <div style="font-size:11px;color:var(--text-dim);background:var(--bg3);border-radius:8px;padding:16px;">
+        指间山海目标用户圈层的热议话题<br>— 待录入 —
+      </div>
+    </div>
+  </div>
+
+  <!-- Weekly insight -->
+  <div style="background:linear-gradient(135deg,var(--gold-bg),#FFF8F0);border:1px solid var(--gold-border);border-radius:12px;padding:20px 24px;">
+    <div style="font-size:10px;font-weight:700;color:var(--gold);font-family:var(--mono);letter-spacing:1px;margin-bottom:8px;">💡 本周战略启示</div>
+    <div style="font-size:13px;font-family:var(--serif);color:var(--text-bright);line-height:1.8;">— 分析师本周最重要的一条跨赛道洞察，直接对指间山海的立项/运营决策有行动价值 —</div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════ WEEKLY CHART ══════════════════════ -->
+<div id="tab-weekly_chart" class="tab">
+
+  <!-- Banner -->
+  <div style="background:linear-gradient(135deg,#424650 0%,#2E3038 55%,#252830 100%);border-radius:14px;padding:22px 28px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 20px rgba(20,18,28,0.18);">
+    <div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+        <!-- Sensor Tower logo badge -->
+        <div style="background:#FF6B35;border-radius:6px;padding:3px 9px;display:inline-flex;align-items:center;gap:5px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span style="font-size:11px;font-weight:700;color:#fff;letter-spacing:0.5px;font-family:'IBM Plex Mono',monospace;">Sensor Tower</span>
+        </div>
+        <span style="font-size:10px;letter-spacing:2px;color:rgba(255,255,255,0.5);font-family:var(--mono);">国区 iOS · 卡牌品类（含剧情故事Tag）</span>
+      </div>
+      <div style="font-size:18px;font-family:var(--serif);font-weight:700;color:#fff;">3月第一周 · 周畅销榜 TOP 100</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.55);margin-top:5px;">活跃用户 DAU 及各指标均为<b style="color:rgba(255,255,255,0.85)">周环比（PoP）</b>变化</div>
+    </div>
+    <div style="text-align:right;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:14px 18px;min-width:220px;">
+      <div style="font-size:10px;letter-spacing:2px;color:rgba(255,255,255,0.5);font-family:var(--mono);margin-bottom:10px;text-align:left;">⭐ 本周最值得关注</div>
+      <div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.1);">
+        <div style="font-size:9px;color:rgba(255,255,255,0.4);font-family:var(--mono);letter-spacing:1px;margin-bottom:3px;text-align:left;">DAU增长最快</div>
+        <div style="font-size:13px;font-family:var(--serif);font-weight:700;color:#fff;text-align:left;">大话西游：归来</div>
+        <div style="font-size:18px;font-weight:800;font-family:var(--mono);color:#6EE8A0;text-align:left;">+24.3%</div>
+        <div style="font-size:10px;color:rgba(255,255,255,0.4);text-align:left;">收入同步 +669.9% · 畅销榜 #23</div>
+      </div>
+      <div>
+        <div style="font-size:9px;color:rgba(255,255,255,0.4);font-family:var(--mono);letter-spacing:1px;margin-bottom:3px;text-align:left;">收入增长最快</div>
+        <div style="font-size:13px;font-family:var(--serif);font-weight:700;color:#fff;text-align:left;">荣耀奇迹：龙神降临</div>
+        <div style="font-size:18px;font-weight:800;font-family:var(--mono);color:#FFD060;text-align:left;">+934.3%</div>
+        <div style="font-size:10px;color:rgba(255,255,255,0.4);text-align:left;">下载量同步 +330.9% · 畅销榜 #32</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary stat cards — 2 cards -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px;">
+    <div style="background:#fff;border:1px solid #90D8B0;border-left:4px solid #1A8A50;border-radius:10px;padding:18px 20px;box-shadow:var(--shadow-sm);display:flex;align-items:center;gap:16px;">
+      <div style="width:48px;height:48px;background:#E8F8EE;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">📈</div>
+      <div style="flex:1;">
+        <div style="font-size:10px;color:#1A8A50;font-family:var(--mono);letter-spacing:1.5px;margin-bottom:4px;">DAU 周环比增长最快</div>
+        <div style="font-size:15px;font-family:var(--serif);font-weight:700;color:var(--text-bright);">大话西游：归来</div>
+        <div style="display:flex;align-items:baseline;gap:8px;margin-top:2px;">
+          <span style="font-size:22px;font-weight:800;font-family:var(--mono);color:#1A8A50;">+24.3%</span>
+          <span style="font-size:11px;color:var(--text-dim);">DAU周环比 · 畅销榜 #23</span>
+        </div>
+      </div>
+    </div>
+    <div style="background:#fff;border:1px solid #F0D080;border-left:4px solid #B07820;border-radius:10px;padding:18px 20px;box-shadow:var(--shadow-sm);display:flex;align-items:center;gap:16px;">
+      <div style="width:48px;height:48px;background:#FDF3E0;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">💰</div>
+      <div style="flex:1;">
+        <div style="font-size:10px;color:#B07820;font-family:var(--mono);letter-spacing:1.5px;margin-bottom:4px;">收入 周环比增长最快</div>
+        <div style="font-size:15px;font-family:var(--serif);font-weight:700;color:var(--text-bright);">荣耀奇迹：龙神降临</div>
+        <div style="display:flex;align-items:baseline;gap:8px;margin-top:2px;">
+          <span style="font-size:22px;font-weight:800;font-family:var(--mono);color:#B07820;">+934.3%</span>
+          <span style="font-size:11px;color:var(--text-dim);">收入周环比 · 畅销榜 #32</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main table (sortable) -->
+  <div style="background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:22px;">
+    <div style="padding:18px 24px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-size:14px;font-family:var(--serif);font-weight:700;color:var(--text-bright);">活跃用户（DAU）周环比增长率 TOP 10</div>
+        <div style="font-size:11px;color:var(--text-dim);margin-top:3px;">仅含有DAU数据且周环比正增长的产品 · 点击列标题可排序</div>
+      </div>
+      <span style="padding:4px 12px;background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);border-radius:6px;font-size:11px;font-family:var(--mono);">2025 · W1 · 国区iOS</span>
+    </div>
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;" id="top10-table">
+        <thead>
+          <tr style="background:var(--bg3);" id="top10-thead"></tr>
+        </thead>
+        <tbody id="dau-top10-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Full data table (sortable, scrollable) -->
+  <div style="background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-sm);overflow:hidden;">
+    <div style="padding:16px 24px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-size:13px;font-family:var(--serif);font-weight:700;color:var(--text-bright);">完整榜单数据（TOP 100）</div>
+        <div style="font-size:11px;color:var(--text-dim);margin-top:2px;">— = 无数据 · 红色行 = 游卡旗下 · 点击列标题可排序</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <span style="padding:3px 10px;background:#FFF5F5;color:#C03030;border:1px solid #F0B0B0;border-radius:5px;font-size:11px;">游卡旗下</span>
+        <span style="padding:3px 10px;background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);border-radius:5px;font-size:11px;">DAU周环比↑</span>
+      </div>
+    </div>
+    <div style="overflow:auto;max-height:560px;">
+      <table style="width:100%;border-collapse:collapse;" id="full-table">
+        <thead style="position:sticky;top:0;z-index:2;">
+          <tr style="background:#F0F2F5;" id="full-thead"></tr>
+        </thead>
+        <tbody id="full-data-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+// ── TAB SWITCHING ──────────────────────────────────────────
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── MARKET MONITOR SUB-TABS ────────────────────────────────
+function switchMMSub(name) {
+  ['anomaly','rivals'].forEach(s => {
+    const el = document.getElementById('mm-sub-' + s);
+    const btn = document.getElementById('mm-sub-btn-' + s);
+    if (s === name) {
+      el.style.display = '';
+      btn.style.background = 'var(--blue-bg)';
+      btn.style.color = 'var(--blue)';
+      btn.style.borderColor = 'var(--blue-border)';
+      btn.style.borderBottomColor = 'var(--blue)';
+    } else {
+      el.style.display = 'none';
+      btn.style.background = 'transparent';
+      btn.style.color = 'var(--text-dim)';
+      btn.style.borderColor = 'transparent';
+      btn.style.borderBottomColor = 'transparent';
+    }
+  });
+}
+
+// ── RIVALS DATA ────────────────────────────────────────────
+const RIVALS = [
+  { level:'L1', color:'#B07820', bg:'#FDF3E0', border:'#F0D080', name:'西游：笔绘西行', dev:'Changyou', note:'最相似品类定位，写实水墨卡牌RPG，核心重叠用户最高', tags:['卡牌RPG','水墨风格','剧情向'] },
+  { level:'L2', color:'#1A6FD8', bg:'#EAF2FF', border:'#A8C8F8', name:'阴阳师', dev:'NetEase', note:'和风卡牌收集，用户情感绑定极强，留存设计参照标准', tags:['卡牌收集','日系和风','高留存'] },
+  { level:'L2', color:'#1A6FD8', bg:'#EAF2FF', border:'#A8C8F8', name:'伊瑟', dev:'Everstone', note:'东方奇幻叙事卡牌，世界观建构与指间山海有重叠', tags:['叙事卡牌','东方奇幻'] },
+  { level:'L2', color:'#1A6FD8', bg:'#EAF2FF', border:'#A8C8F8', name:'第七史诗', dev:'Smilegate', note:'高质量策略卡牌，数值深度与付费体系成熟', tags:['策略卡牌','高数值深度'] },
+  { level:'L2', color:'#1A6FD8', bg:'#EAF2FF', border:'#A8C8F8', name:'忘川风华录', dev:'NetEase', note:'国风叙事卡牌，女性向，题材与指间山海相近', tags:['国风叙事','女性向'] },
+  { level:'L2', color:'#1A6FD8', bg:'#EAF2FF', border:'#A8C8F8', name:'三国志幻想大陆2', dev:'Alibaba', note:'策略卡牌IP续作，付费设计激进，参考其商业化手法', tags:['策略卡牌','IP续作'] },
+  { level:'L3', color:'#6040C0', bg:'#F0EEFF', border:'#C0B0F0', name:'龙族：卡塞尔之门', dev:'ZLOONG', note:'IP改编数值卡牌，体量参照', tags:['IP改编','数值卡牌'] },
+  { level:'L3', color:'#6040C0', bg:'#F0EEFF', border:'#C0B0F0', name:'剑与远征：启程', dev:'Lilith Games', note:'放置卡牌头部产品，留存与长线运营标杆', tags:['放置卡牌','长线运营'] },
+  { level:'L3', color:'#6040C0', bg:'#F0EEFF', border:'#C0B0F0', name:'崩坏：星穹铁道', dev:'miHoYo', note:'二次元RPG卡牌天花板，商业化与体验平衡参照', tags:['二次元','超高收入'] },
+  { level:'L4', color:'#1A8A50', bg:'#E8F8EE', border:'#90D8B0', name:'保卫向日葵', dev:'Guokr', note:'防御策略卡牌，下沉市场定位', tags:['防御策略'] },
+  { level:'L4', color:'#1A8A50', bg:'#E8F8EE', border:'#90D8B0', name:'永远的蔚蓝星球', dev:'Longtu', note:'科幻卡牌收集，观察品类多元化趋势', tags:['科幻卡牌'] },
+  { level:'L4', color:'#1A8A50', bg:'#E8F8EE', border:'#90D8B0', name:'遗弃之地', dev:'Voodoo', note:'末日卡牌策略，观察出海方向', tags:['末日策略','出海'] },
+];
+
+function renderRivals() {
+  const container = document.getElementById('rival-cards-container');
+  if (!container) return;
+  container.innerHTML = '';
+  const levels = ['L1','L2','L3','L4'];
+  levels.forEach(lvl => {
+    const group = RIVALS.filter(r => r.level === lvl);
+    if (!group.length) return;
+    const lvlColors = { L1:'#B07820', L2:'#1A6FD8', L3:'#6040C0', L4:'#1A8A50' };
+    const lvlLabels = { L1:'L1 · 直接威胁', L2:'L2 · 核心竞品', L3:'L3 · 参照竞品', L4:'L4 · 观察产品' };
+    const section = document.createElement('div');
+    section.style.cssText = 'margin-bottom:18px;';
+    section.innerHTML = `<div style="font-size:10px;font-weight:700;color:${lvlColors[lvl]};font-family:var(--mono);letter-spacing:2px;margin-bottom:10px;padding-left:4px;border-left:3px solid ${lvlColors[lvl]};padding-left:10px;">${lvlLabels[lvl]}</div>
+    <div style="display:grid;grid-template-columns:repeat(${lvl==='L1'?1:lvl==='L2'?3:3},1fr);gap:10px;">
+      ${group.map(r => `
+      <div style="background:#fff;border:1px solid ${r.border};border-left:3px solid ${r.color};border-radius:10px;padding:14px 16px;box-shadow:var(--shadow-sm);">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;">
+          <div style="font-size:13px;font-family:var(--serif);font-weight:700;color:var(--text-bright);">${r.name}</div>
+          <span style="padding:2px 7px;background:${r.bg};color:${r.color};border:1px solid ${r.border};border-radius:4px;font-size:9px;font-family:var(--mono);flex-shrink:0;margin-left:8px;">${r.level}</span>
+        </div>
+        <div style="font-size:10px;color:var(--text-dim);margin-bottom:8px;">${r.dev}</div>
+        <div style="font-size:11px;color:var(--text);line-height:1.6;margin-bottom:10px;">${r.note}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px;">
+          ${r.tags.map(t=>`<span style="padding:2px 7px;background:var(--bg3);color:var(--text-dim);border-radius:4px;font-size:9px;font-family:var(--mono);">${t}</span>`).join('')}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--bg3);border-radius:7px;padding:8px;">
+          <div style="text-align:center;"><div style="font-size:9px;color:var(--text-dim);font-family:var(--mono);">收入</div><div style="font-size:11px;font-weight:700;color:var(--text-bright);">—</div></div>
+          <div style="text-align:center;border-left:1px solid var(--border);"><div style="font-size:9px;color:var(--text-dim);font-family:var(--mono);">下载</div><div style="font-size:11px;font-weight:700;color:var(--text-bright);">—</div></div>
+          <div style="text-align:center;border-left:1px solid var(--border);"><div style="font-size:9px;color:var(--text-dim);font-family:var(--mono);">DAU</div><div style="font-size:11px;font-weight:700;color:var(--text-bright);">—</div></div>
+        </div>
+      </div>`).join('')}
+    </div>`;
+    container.appendChild(section);
+  });
+}
+renderRivals();
+
+// ── OPS CALENDAR ──────────────────────────────────────────
+function renderCalendar() {
+  const cal = document.getElementById('ops-calendar');
+  if (!cal) return;
+  // March 2025: starts Saturday (day 6, but for display fill Mon-first)
+  // March 1 2025 is Saturday → in Mon-first grid, offset = 5 (Mon=0...Sat=5)
+  const offset = 5; 
+  const days = 31;
+  let html = '';
+  for (let i = 0; i < offset; i++) html += '<div></div>';
+  for (let d = 1; d <= days; d++) {
+    const isWeekend = ((d + offset - 1) % 7 >= 5);
+    html += `<div style="height:38px;background:${isWeekend?'#FFF8F8':'#fff'};border:1px solid var(--border);border-radius:6px;display:flex;align-items:flex-start;justify-content:flex-end;padding:3px 5px;font-size:10px;color:${isWeekend?'#C02030':'var(--text-dim)'};font-family:var(--mono);">${d}</div>`;
+  }
+  cal.innerHTML = html;
+}
+renderCalendar();
+
+// ── WEEKLY CHART DATA ─────────────────────────────────────
+
+const YOKA_GAMES = ["三国杀","指间山海","自在西游","欢乐三国杀","三国杀名将传"];
+
+
+
+
+const FULL_DATA = [
+  {rank:1,  name:"三国杀",                publisher:"Hangzhou Youka",       revenue:"$881,539", revPop:+125.2, dl:"29,310", dlPop:-13.8, dau:"70,086",  dauPop:-5.0},
+  {rank:2,  name:"重返未来：1999",         publisher:"Bluepoch Games",       revenue:"$576,004", revPop:+126.9, dl:"6,772",  dlPop:-9.0,  dau:"36,757",  dauPop:-3.7},
+  {rank:3,  name:"光与夜之恋",             publisher:"Tencent",              revenue:"$493,456", revPop:+6.6,   dl:"7,259",  dlPop:-21.6, dau:"32,150",  dauPop:-9.7},
+  {rank:4,  name:"明日方舟",               publisher:"Hypergryph",           revenue:"$414,678", revPop:-57.6,  dl:"12,502", dlPop:-8.0,  dau:"93,374",  dauPop:-11.1},
+  {rank:5,  name:"炉石传说",               publisher:"Microsoft",            revenue:"$284,349", revPop:+5.0,   dl:"9,600",  dlPop:+4.4,  dau:"80,486",  dauPop:-2.1},
+  {rank:6,  name:"生存33天",               publisher:"37 Interactive",       revenue:"$225,396", revPop:-4.7,   dl:"27,486", dlPop:-29.2, dau:"-",       dauPop:null},
+  {rank:7,  name:"命运-冠位指定(FGO)",     publisher:"Sony",                 revenue:"$220,952", revPop:+78.3,  dl:"2,952",  dlPop:-0.4,  dau:"32,582",  dauPop:-1.3},
+  {rank:8,  name:"闪耀暖暖",               publisher:"Papergames",           revenue:"$210,129", revPop:+17.0,  dl:"7,143",  dlPop:-27.5, dau:"51,044",  dauPop:-9.0},
+  {rank:9,  name:"寻道大千",               publisher:"37 Interactive",       revenue:"$189,838", revPop:+25.5,  dl:"2,682",  dlPop:-7.7,  dau:"28,112",  dauPop:-0.9},
+  {rank:10, name:"斗罗大陆:魂师对决",      publisher:"37 Interactive",       revenue:"$151,570", revPop:+20.9,  dl:"5,201",  dlPop:-15.3, dau:"8,876",   dauPop:-4.3},
+  {rank:11, name:"碧蓝航线",               publisher:"Yostar",               revenue:"$149,406", revPop:-54.1,  dl:"4,514",  dlPop:-19.6, dau:"35,010",  dauPop:-6.0},
+  {rank:12, name:"小冰冰传奇-官方怀旧服",  publisher:"Lilith Games",         revenue:"$148,501", revPop:-0.1,   dl:"2,372",  dlPop:-15.7, dau:"9,614",   dauPop:-2.9},
+  {rank:13, name:"哈利波特：魔法觉醒",     publisher:"NetEase",              revenue:"$147,865", revPop:+30.4,  dl:"5,959",  dlPop:-19.6, dau:"32,875",  dauPop:-6.1},
+  {rank:14, name:"时空中的绘旅人",         publisher:"NetEase",              revenue:"$134,185", revPop:+64.9,  dl:"2,054",  dlPop:-20.2, dau:"12,559",  dauPop:-3.6},
+  {rank:15, name:"初音未来：缤纷舞台",     publisher:"Sega",                 revenue:"$117,961", revPop:-28.5,  dl:"15,027", dlPop:-38.4, dau:"64,591",  dauPop:-5.4},
+  {rank:16, name:"无期迷途",               publisher:"AISNO Games",          revenue:"$117,194", revPop:-17.5,  dl:"3,224",  dlPop:-30.7, dau:"24,116",  dauPop:-10.9},
+  {rank:17, name:"如鸢",                   publisher:"Alibaba Group",        revenue:"$103,811", revPop:-33.0,  dl:"3,396",  dlPop:-26.8, dau:"60,534",  dauPop:-2.2},
+  {rank:18, name:"胜利女神：新的希望",     publisher:"Tencent",              revenue:"$98,952",  revPop:+12.1,  dl:"2,618",  dlPop:-8.5,  dau:"18,179",  dauPop:-4.3},
+  {rank:19, name:"世界之外",               publisher:"NetEase",              revenue:"$95,005",  revPop:-66.0,  dl:"4,965",  dlPop:-28.2, dau:"79,210",  dauPop:-2.3},
+  {rank:20, name:"最强祖师",               publisher:"Khorgos Xingjia",      revenue:"$86,380",  revPop:-13.2,  dl:"15,132", dlPop:+0.3,  dau:"65,955",  dauPop:+1.6},
+  {rank:21, name:"龙魂旅人",               publisher:"GameTree Entertainment",revenue:"$75,740", revPop:-13.6,  dl:"7,115",  dlPop:+32.6, dau:"74,023",  dauPop:+1.9},
+  {rank:22, name:"圣斗士星矢-官方正版",    publisher:"Tencent",              revenue:"$75,431",  revPop:+37.8,  dl:"402",    dlPop:-20.4, dau:"4,119",   dauPop:-1.4},
+  {rank:23, name:"大话西游：归来",          publisher:"NetEase",              revenue:"$70,730",  revPop:+669.9, dl:"4,705",  dlPop:+2200, dau:"5,263",   dauPop:+24.3},
+  {rank:24, name:"拳皇98终极之战OL",       publisher:"Tencent",              revenue:"$63,420",  revPop:-51.5,  dl:"3,992",  dlPop:-14.1, dau:"7,350",   dauPop:-5.4},
+  {rank:25, name:"三国大冒险",             publisher:"Tianzong IT",          revenue:"$61,059",  revPop:+9.2,   dl:"2,005",  dlPop:-15.5, dau:"-",       dauPop:null},
+  {rank:26, name:"龙族：卡塞尔之门",       publisher:"ZLOONG",               revenue:"$59,892",  revPop:-45.1,  dl:"6,383",  dlPop:-38.5, dau:"71,771",  dauPop:-3.0},
+  {rank:27, name:"梦幻西游网页版",         publisher:"NetEase",              revenue:"$59,351",  revPop:+2.6,   dl:"852",    dlPop:+5.8,  dau:"3,951",   dauPop:-1.2},
+  {rank:28, name:"未定事件簿",             publisher:"miHoYo",               revenue:"$50,172",  revPop:-59.9,  dl:"2,621",  dlPop:-21.8, dau:"14,586",  dauPop:-8.8},
+  {rank:29, name:"奥特曼：光之战士",       publisher:"GZ Xinyi Network",     revenue:"$29,940",  revPop:-33.4,  dl:"2,477",  dlPop:-60.6, dau:"-",       dauPop:null},
+  {rank:30, name:"指尖无双",               publisher:"Fuzhou Black Bee",     revenue:"$29,450",  revPop:-44.4,  dl:"575",    dlPop:-47.4, dau:"-",       dauPop:null},
+  {rank:31, name:"影之诗",                 publisher:"CyberAgent",           revenue:"$27,786",  revPop:-68.7,  dl:"584",    dlPop:-4.9,  dau:"5,203",   dauPop:-2.0},
+  {rank:32, name:"荣耀奇迹：龙神降临",     publisher:"Dongyang Meiqu",       revenue:"$27,455",  revPop:+934.3, dl:"53,689", dlPop:+330.9,dau:"-",       dauPop:null},
+  {rank:33, name:"物华弥新",               publisher:"Bilibili",             revenue:"$26,371",  revPop:+56.6,  dl:"1,111",  dlPop:-29.4, dau:"22,351",  dauPop:-2.4},
+  {rank:34, name:"三国志幻想大陆",         publisher:"Alibaba Group",        revenue:"$25,104",  revPop:-36.1,  dl:"1,892",  dlPop:-4.5,  dau:"12,314",  dauPop:-1.2},
+  {rank:35, name:"冲呀！饼干人：王国",     publisher:"Devsisters",           revenue:"$24,079",  revPop:-45.5,  dl:"2,747",  dlPop:-11.4, dau:"120,859", dauPop:-0.8},
+  {rank:36, name:"鸿图之下",               publisher:"Tencent",              revenue:"$23,819",  revPop:+56.1,  dl:"289",    dlPop:+6.6,  dau:"2,151",   dauPop:+1.3},
+  {rank:37, name:"女神异闻录：夜幕魅影",   publisher:"Sega",                 revenue:"$22,291",  revPop:+150.0, dl:"1,364",  dlPop:-17.4, dau:"44,529",  dauPop:+2.6},
+  {rank:38, name:"忘川风华录",             publisher:"NetEase",              revenue:"$20,815",  revPop:-18.4,  dl:"2,102",  dlPop:-12.1, dau:"12,566",  dauPop:-0.9},
+  {rank:39, name:"熹妃传",                 publisher:"FriendTimes",          revenue:"$20,109",  revPop:+23.7,  dl:"1,083",  dlPop:-22.8, dau:"2,511",   dauPop:-3.0},
+  {rank:40, name:"月圆之夜",               publisher:"Giant Network",        revenue:"$16,559",  revPop:+32.2,  dl:"2,773",  dlPop:-1.6,  dau:"1,952",   dauPop:-15.6},
+  {rank:41, name:"龙谷奇兵",               publisher:"Eyugame Network",      revenue:"$15,410",  revPop:-38.8,  dl:"205",    dlPop:-5.5,  dau:"7,673",   dauPop:-0.3},
+  {rank:42, name:"霸业",                   publisher:"37 Interactive",       revenue:"$15,032",  revPop:+23.7,  dl:"536",    dlPop:+14.0, dau:"6,605",   dauPop:-3.7},
+  {rank:43, name:"指尖像素城",             publisher:"GZ Quhu Network",      revenue:"$14,419",  revPop:-33.5,  dl:"1,173",  dlPop:-15.4, dau:"-",       dauPop:null},
+  {rank:44, name:"奥特曼系列OL",           publisher:"Mobile Embedded Tech", revenue:"$13,806",  revPop:-3.4,   dl:"1,714",  dlPop:+7.5,  dau:"6,633",   dauPop:+0.6},
+  {rank:45, name:"天姬变",                 publisher:"4399 Games",           revenue:"$12,894",  revPop:+36.7,  dl:"262",    dlPop:+28.4, dau:"7,520",   dauPop:-2.0},
+  {rank:46, name:"嘟嘟脸恶作剧",           publisher:"EPIDGAMES",            revenue:"$12,844",  revPop:-65.2,  dl:"2,579",  dlPop:-11.3, dau:"-",       dauPop:null},
+  {rank:47, name:"归墟战纪",               publisher:"FunCat Games",         revenue:"$12,577",  revPop:-46.5,  dl:"475",    dlPop:-59.9, dau:"-",       dauPop:null},
+  {rank:48, name:"盛世芳华",               publisher:"SkyHorse",             revenue:"$11,514",  revPop:-7.6,   dl:"1,590",  dlPop:-22.7, dau:"9,669",   dauPop:-3.6},
+  {rank:49, name:"极品芝麻官",             publisher:"CHUANG COOL",          revenue:"$10,073",  revPop:+17.0,  dl:"1,291",  dlPop:+0.6,  dau:"3,570",   dauPop:-1.0},
+  {rank:50, name:"指间山海",               publisher:"Hangzhou Youka",       revenue:"$9,710",   revPop:-27.1,  dl:"2,065",  dlPop:-15.4, dau:"-",       dauPop:null},
+  {rank:51, name:"凌云诺",                 publisher:"FriendTimes",          revenue:"$9,241",   revPop:-22.6,  dl:"536",    dlPop:-11.1, dau:"4,062",   dauPop:-3.4},
+  {rank:52, name:"不朽箴言",               publisher:"Kingsoft",             revenue:"$9,094",   revPop:-15.5,  dl:"2,219",  dlPop:-9.6,  dau:"-",       dauPop:null},
+  {rank:53, name:"自在西游",               publisher:"Hangzhou Youka",       revenue:"$8,986",   revPop:+47.7,  dl:"1,241",  dlPop:-5.8,  dau:"6,649",   dauPop:+0.1},
+  {rank:54, name:"欢乐三国杀",             publisher:"Hangzhou Youka",       revenue:"$8,884",   revPop:+20.1,  dl:"539",    dlPop:-12.1, dau:"-",       dauPop:null},
+  {rank:55, name:"航海王-启航",            publisher:"DeNA",                 revenue:"$8,540",   revPop:-58.9,  dl:"2,022",  dlPop:-10.8, dau:"3,728",   dauPop:-2.5},
+  {rank:56, name:"道友请留步",             publisher:"Woobest Games",        revenue:"$8,375",   revPop:-13.4,  dl:"574",    dlPop:-30.8, dau:"4,782",   dauPop:-0.6},
+  {rank:57, name:"不良人：破局",           publisher:"幻游网络",             revenue:"$8,131",   revPop:-17.8,  dl:"982",    dlPop:-17.0, dau:"44,888",  dauPop:-1.8},
+  {rank:58, name:"一拳超人：最强之男",     publisher:"OurPalm",              revenue:"$8,063",   revPop:-20.7,  dl:"284",    dlPop:-33.3, dau:"4,100",   dauPop:+2.3},
+  {rank:59, name:"熹妃Q传",               publisher:"FriendTimes",          revenue:"$7,891",   revPop:-14.8,  dl:"581",    dlPop:-21.5, dau:"973",     dauPop:-3.1},
+  {rank:60, name:"第七史诗",               publisher:"Smilegate",            revenue:"$7,844",   revPop:-39.0,  dl:"929",    dlPop:+0.2,  dau:"1,402",   dauPop:-0.6},
+  {rank:61, name:"少年三国志2",            publisher:"YOOZOO Games",         revenue:"$7,436",   revPop:-11.7,  dl:"1,911",  dlPop:+0.7,  dau:"4,634",   dauPop:+0.3},
+  {rank:62, name:"杜拉拉升职记",           publisher:"FriendTimes",          revenue:"$7,248",   revPop:-4.4,   dl:"442",    dlPop:-41.1, dau:"2,371",   dauPop:-3.2},
+  {rank:63, name:"新斗罗大陆",             publisher:"SH Hongwen",           revenue:"$7,208",   revPop:-13.4,  dl:"2,082",  dlPop:-15.7, dau:"8,612",   dauPop:-2.4},
+  {rank:64, name:"蔚蓝档案",               publisher:"Yostar",               revenue:"$7,159",   revPop:-31.3,  dl:"3,971",  dlPop:-33.3, dau:"15,600",  dauPop:-8.6},
+  {rank:65, name:"三国杀名将传",           publisher:"Hangzhou Youka",       revenue:"$6,718",   revPop:-20.1,  dl:"867",    dlPop:+2.0,  dau:"4,206",   dauPop:+0.5},
+  {rank:66, name:"敢达决战",               publisher:"DeNA",                 revenue:"$6,600",   revPop:-26.5,  dl:"924",    dlPop:-5.9,  dau:"4,283",   dauPop:+0.5},
+  {rank:67, name:"花亦山心之月",           publisher:"ByteDance",            revenue:"$6,049",   revPop:-40.6,  dl:"1,502",  dlPop:-8.9,  dau:"10,017",  dauPop:-0.5},
+  {rank:68, name:"荒野迷城",               publisher:"Caohua Interactive",   revenue:"$6,047",   revPop:-26.2,  dl:"2,339",  dlPop:-3.6,  dau:"55,359",  dauPop:-1.7},
+  {rank:69, name:"排球少年：新的征程",     publisher:"Sea",                  revenue:"$5,704",   revPop:-57.9,  dl:"772",    dlPop:-17.0, dau:"23,994",  dauPop:-0.6},
+  {rank:70, name:"斗罗大陆：武魂觉醒",     publisher:"37 Interactive",       revenue:"$5,604",   revPop:-27.4,  dl:"1,259",  dlPop:-1.5,  dau:"8,033",   dauPop:-2.1},
+  {rank:71, name:"仙逆H5",                 publisher:"千万互娱",             revenue:"$5,353",   revPop:-29.9,  dl:"1,752",  dlPop:-7.9,  dau:"16,401",  dauPop:-10.4},
+  {rank:72, name:"风之痕迹",               publisher:"成都六分鱼",           revenue:"$5,191",   revPop:+28.9,  dl:"1,554",  dlPop:+170.3,dau:"-",       dauPop:null},
+  {rank:73, name:"奇点时代",               publisher:"Zhongjihuanjing",      revenue:"$5,183",   revPop:-26.2,  dl:"382",    dlPop:-83.0, dau:"17,371",  dauPop:-5.7},
+  {rank:74, name:"火影忍者：木叶高手",     publisher:"China Mobile Games",   revenue:"$5,048",   revPop:-17.4,  dl:"1,317",  dlPop:-14.6, dau:"-",       dauPop:null},
+  {rank:75, name:"荣耀新三国",             publisher:"Tencent",              revenue:"$4,341",   revPop:+7.4,   dl:"225",    dlPop:+5.1,  dau:"1,381",   dauPop:+0.1},
+  {rank:76, name:"血族",                   publisher:"Shengqu Games",        revenue:"$4,310",   revPop:-54.3,  dl:"264",    dlPop:-2.6,  dau:"1,309",   dauPop:-3.6},
+  {rank:77, name:"幻灵召唤师",             publisher:"Electronic Soul",      revenue:"$4,255",   revPop:-7.2,   dl:"211",    dlPop:-34.1, dau:"-",       dauPop:null},
+  {rank:78, name:"西游：笔绘西行",         publisher:"Changyou",             revenue:"$3,994",   revPop:-15.1,  dl:"580",    dlPop:+23.4, dau:"39,134",  dauPop:-1.7},
+  {rank:79, name:"上古王冠",               publisher:"Woobest Games",        revenue:"$3,977",   revPop:-14.1,  dl:"226",    dlPop:+2.7,  dau:"3,499",   dauPop:-1.0},
+  {rank:80, name:"天境传说",               publisher:"Bingchuan Network",    revenue:"$3,977",   revPop:-42.8,  dl:"128",    dlPop:-8.6,  dau:"10,582",  dauPop:-2.6},
+  {rank:81, name:"锚点降临",               publisher:"雷焰游戏",             revenue:"$3,934",   revPop:-14.6,  dl:"888",    dlPop:-3.1,  dau:"1,468",   dauPop:-20.8},
+  {rank:82, name:"永夜降临：复苏",         publisher:"Shiyue Network",       revenue:"$3,928",   revPop:+13.0,  dl:"403",    dlPop:-5.6,  dau:"25,619",  dauPop:-1.2},
+  {rank:83, name:"放开那三国3",            publisher:"Babeltime",            revenue:"$3,915",   revPop:-15.9,  dl:"474",    dlPop:+0.9,  dau:"787",     dauPop:+0.8},
+  {rank:84, name:"机动战队大作战",         publisher:"Sentai",               revenue:"$3,858",   revPop:-1.9,   dl:"145",    dlPop:0,     dau:"276",     dauPop:+1.8},
+  {rank:85, name:"梦王国与沉睡的100王子",  publisher:"Mynet",                revenue:"$3,822",   revPop:-16.8,  dl:"575",    dlPop:+0.9,  dau:"2,201",   dauPop:+0.7},
+  {rank:86, name:"星落",                   publisher:"HaoPlay",              revenue:"$3,673",   revPop:-53.4,  dl:"107",    dlPop:-44.8, dau:"-",       dauPop:null},
+  {rank:87, name:"口袋斗罗大陆",           publisher:"成都麟角云游",         revenue:"$3,468",   revPop:-33.1,  dl:"192",    dlPop:-44.0, dau:"-",       dauPop:null},
+  {rank:88, name:"圣斗士星矢：重生2",      publisher:"Shenzhen Kuniu",       revenue:"$3,428",   revPop:-57.2,  dl:"152",    dlPop:+7.8,  dau:"-",       dauPop:null},
+  {rank:89, name:"新凡人修仙传",           publisher:"Fun Pony Game",        revenue:"$3,356",   revPop:+75.2,  dl:"213",    dlPop:-5.8,  dau:"-",       dauPop:null},
+  {rank:90, name:"我叫MT2",                publisher:"LOCOJOY",              revenue:"$3,196",   revPop:+15.3,  dl:"88",     dlPop:+23.9, dau:"-",       dauPop:null},
+  {rank:91, name:"浮空秘境",               publisher:"Efun",                 revenue:"$2,955",   revPop:-12.8,  dl:"261",    dlPop:+13.0, dau:"4,943",   dauPop:+1.1},
+  {rank:92, name:"银与绯",                 publisher:"Moonton",              revenue:"$2,757",   revPop:-14.6,  dl:"862",    dlPop:+3.5,  dau:"5,722",   dauPop:+4.9},
+  {rank:93, name:"对决！剑之川",           publisher:"GONG CHENG",           revenue:"$2,729",   revPop:-36.4,  dl:"322",    dlPop:-68.5, dau:"-",       dauPop:null},
+  {rank:94, name:"三国志幻想大陆2",        publisher:"Alibaba Group",        revenue:"$2,725",   revPop:-49.8,  dl:"504",    dlPop:-2.5,  dau:"-",       dauPop:null},
+  {rank:95, name:"少年歌行：风花雪月",     publisher:"Sichuan Xuantu",       revenue:"$2,671",   revPop:-16.4,  dl:"232",    dlPop:-9.7,  dau:"-",       dauPop:null},
+  {rank:96, name:"无悠千分扑克",           publisher:"吉林无悠网络",         revenue:"$2,577",   revPop:-1.6,   dl:"214",    dlPop:+18.9, dau:"-",       dauPop:null},
+  {rank:97, name:"女神星球",               publisher:"More Well Studio",     revenue:"$2,546",   revPop:+0.3,   dl:"1,159",  dlPop:-12.9, dau:"4,250",   dauPop:-1.8},
+  {rank:98, name:"口袋训练师",             publisher:"SH Jibei Network",     revenue:"$2,522",   revPop:-30.2,  dl:"708",    dlPop:-41.5, dau:"-",       dauPop:null},
+  {rank:99, name:"白荆回廊",               publisher:"Tencent",              revenue:"$2,507",   revPop:-48.5,  dl:"831",    dlPop:+1.1,  dau:"33,670",  dauPop:-2.2},
+  {rank:100,name:"商道高手",               publisher:"IYAGAMES",             revenue:"$2,460",   revPop:-56.3,  dl:"324",    dlPop:-0.6,  dau:"10,489",  dauPop:-1.5},
+];
+
+// TOP 10 by DAU PoP (only positive, sorted desc)
+const TOP10_DAU = FULL_DATA
+  .filter(d => d.dauPop !== null && d.dauPop > 0)
+  .sort((a, b) => b.dauPop - a.dauPop)
+  .slice(0, 10);
+
+// Exact Yoka games only
+const YOKA_SET = new Set(["三国杀","指间山海","自在西游","欢乐三国杀","三国杀名将传"]);
+function isYoka(name) { return YOKA_SET.has(name); }
+
+function fmtPop(v, bold) {
+  if (v === null) return '<span style="color:#C8CDD8">—</span>';
+  const up = v > 0;
+  const color = up ? '#1A8A50' : '#C02030';
+  const bg    = up ? '#E8F8EE' : '#FFECEE';
+  const arrow = up ? '↑' : '↓';
+  return bold
+    ? `<span style="display:inline-block;padding:3px 10px;background:${bg};color:${color};border-radius:6px;font-weight:700;font-family:var(--mono);font-size:12px;">${arrow} ${Math.abs(v).toFixed(1)}%</span>`
+    : `<span style="color:${color};font-family:var(--mono);font-size:11px;">${arrow} ${Math.abs(v).toFixed(1)}%</span>`;
+}
+
+function parseNum(s) {
+  if (!s || s === '-') return -Infinity;
+  return parseFloat(s.replace(/[$,]/g, '')) || -Infinity;
+}
+
+// ── TOP 10 TABLE (sortable) ───────────────────────────────
+const TOP10_COLS = [
+  { label:'DAU排名',    align:'center', sortKey: d => -TOP10_DAU.indexOf(d) },
+  { label:'畅销榜',     align:'center', sortKey: d => d.rank },
+  { label:'游戏',       align:'left',   sortKey: null },
+  { label:'发行商',     align:'left',   sortKey: null },
+  { label:'DAU',       align:'right',  sortKey: d => parseNum(d.dau) },
+  { label:'DAU PoP',   align:'right',  sortKey: d => d.dauPop ?? -Infinity },
+  { label:'收入',       align:'right',  sortKey: d => parseNum(d.revenue) },
+  { label:'收入 PoP',  align:'right',  sortKey: d => d.revPop ?? -Infinity },
+  { label:'标注',       align:'center', sortKey: null },
+];
+
+let t10Col = 5, t10Dir = -1;
+
+function buildT10Head() {
+  document.getElementById('top10-thead').innerHTML = TOP10_COLS.map((c,i) => {
+    const act = i === t10Col;
+    const arr = act ? (t10Dir===-1?' ▼':' ▲') : '';
+    return `<th onclick="sortT10(${i})" style="padding:11px 16px;text-align:${c.align};font-size:10px;letter-spacing:1.5px;color:${act?'#1A6FD8':'var(--text-dim)'};font-family:var(--mono);font-weight:${act?700:500};white-space:nowrap;border-bottom:1px solid var(--border);${c.sortKey?'cursor:pointer;user-select:none;':''}background:${act?'#EAF2FF':'var(--bg3)'};">${c.label}${arr}</th>`;
+  }).join('');
+}
+
+function renderT10() {
+  const col = TOP10_COLS[t10Col];
+  const data = col?.sortKey ? [...TOP10_DAU].sort((a,b) => t10Dir*(col.sortKey(b)-col.sortKey(a))) : [...TOP10_DAU];
+  const tbody = document.getElementById('dau-top10-tbody');
+  tbody.innerHTML = '';
+  data.forEach((d, i) => {
+    const yoka = isYoka(d.name);
+    const origRank = TOP10_DAU.indexOf(d);
+    const tr = document.createElement('tr');
+    const bg = yoka ? '#FFF5F5' : (i%2===0?'#fff':'#FAFBFC');
+    tr.style.cssText = `background:${bg};${yoka?'border-left:3px solid #C03030;':''}`;
+    tr.onmouseenter = () => tr.style.background = yoka?'#FFE8E8':'#F0F4FF';
+    tr.onmouseleave = () => tr.style.background = bg;
+    tr.innerHTML = `
+      <td style="padding:12px 16px;text-align:center;"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:11px;font-weight:700;background:${origRank===0?'#FFD060':origRank===1?'#C8D0DC':origRank===2?'#E0A060':'var(--bg3)'};color:${origRank<3?'#3A2000':'var(--text-dim)'};">${origRank+1}</span></td>
+      <td style="padding:12px 16px;text-align:center;font-size:12px;color:var(--text-dim);font-family:var(--mono);">${d.rank}</td>
+      <td style="padding:12px 16px;"><div style="display:flex;align-items:center;gap:8px;">${yoka?'<span style="padding:2px 6px;background:#FFF0F0;color:#C03030;border:1px solid #F0B0B0;border-radius:4px;font-size:10px;font-family:var(--mono);flex-shrink:0;">游卡</span>':''}<span style="font-size:13px;font-weight:600;color:var(--text-bright);font-family:var(--serif);">${d.name}</span></div></td>
+      <td style="padding:12px 16px;font-size:11px;color:var(--text-dim);">${d.publisher}</td>
+      <td style="padding:12px 20px;text-align:right;font-size:12px;font-family:var(--mono);color:var(--text);">${d.dau}</td>
+      <td style="padding:12px 20px;text-align:right;">${fmtPop(d.dauPop, true)}</td>
+      <td style="padding:12px 20px;text-align:right;font-size:12px;font-family:var(--mono);color:var(--text);">${d.revenue}</td>
+      <td style="padding:12px 20px;text-align:right;">${fmtPop(d.revPop, false)}</td>
+      <td style="padding:12px 16px;text-align:center;">${yoka?'<span style="padding:3px 8px;background:#FFF0F0;color:#C03030;border:1px solid #F0B0B0;border-radius:4px;font-size:10px;">本司</span>':''}${d.name.includes('大话西游')?'<span style="margin-left:4px;padding:3px 8px;background:#FDF3E0;color:#B07820;border:1px solid #F0D080;border-radius:4px;font-size:10px;">异常拉升</span>':''}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function sortT10(i) {
+  if (!TOP10_COLS[i].sortKey) return;
+  t10Col===i ? t10Dir*=-1 : (t10Col=i, t10Dir=-1);
+  buildT10Head(); renderT10();
+}
+
+buildT10Head(); renderT10();
+
+// ── FULL TABLE (sortable) ─────────────────────────────────
+const FULL_COLS = [
+  { label:'#',         align:'center', sortKey: d => d.rank },
+  { label:'游戏',      align:'left',   sortKey: d => d.name },
+  { label:'发行商',    align:'left',   sortKey: d => d.publisher },
+  { label:'收入',      align:'right',  sortKey: d => parseNum(d.revenue) },
+  { label:'收入 PoP',  align:'right',  sortKey: d => d.revPop ?? -Infinity },
+  { label:'下载量',    align:'right',  sortKey: d => parseNum(d.dl) },
+  { label:'下载 PoP',  align:'right',  sortKey: d => d.dlPop ?? -Infinity },
+  { label:'DAU',       align:'right',  sortKey: d => parseNum(d.dau) },
+  { label:'DAU PoP',   align:'right',  sortKey: d => d.dauPop ?? -Infinity },
+];
+
+let fCol = 0, fDir = 1;
+
+function buildFHead() {
+  document.getElementById('full-thead').innerHTML = FULL_COLS.map((c,i) => {
+    const act = i === fCol;
+    const arr = act ? (fDir===1?' ▲':' ▼') : '';
+    return `<th onclick="sortFull(${i})" style="padding:9px 14px;text-align:${c.align};font-size:10px;letter-spacing:1.5px;color:${act?'#1A6FD8':'var(--text-dim)'};font-family:var(--mono);font-weight:${act?700:500};border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer;user-select:none;background:${act?'#EAF2FF':'#F0F2F5'};">${c.label}${arr}</th>`;
+  }).join('');
+}
+
+function renderFull() {
+  const col = FULL_COLS[fCol];
+  const data = [...FULL_DATA].sort((a,b) => fDir*(col.sortKey(b)-col.sortKey(a)));
+  const tbody = document.getElementById('full-data-tbody');
+  tbody.innerHTML = '';
+  data.forEach((d, i) => {
+    const yoka = isYoka(d.name);
+    const dauUp = d.dauPop !== null && d.dauPop > 0;
+    const tr = document.createElement('tr');
+    const bg = yoka ? '#FFF5F5' : dauUp ? '#F5FFF8' : (i%2===0?'#fff':'#FAFBFC');
+    tr.style.cssText = `background:${bg};${yoka?'border-left:3px solid #C03030;':''}`;
+    tr.onmouseenter = () => tr.style.background = yoka?'#FFE8E8':'#F0F4FF';
+    tr.onmouseleave = () => tr.style.background = bg;
+    tr.innerHTML = `
+      <td style="padding:8px 14px;text-align:center;font-size:11px;font-family:var(--mono);color:var(--text-dim);">${d.rank}</td>
+      <td style="padding:8px 14px;"><div style="display:flex;align-items:center;gap:6px;">${yoka?'<span style="padding:1px 5px;background:#FFF0F0;color:#C03030;border:1px solid #F0B0B0;border-radius:3px;font-size:9px;font-family:var(--mono);flex-shrink:0;">游卡</span>':''}<span style="font-size:12px;color:var(--text-bright);font-family:var(--serif);font-weight:${yoka?700:400};">${d.name}</span></div></td>
+      <td style="padding:8px 14px;font-size:11px;color:var(--text-dim);">${d.publisher}</td>
+      <td style="padding:8px 14px;text-align:right;font-size:11px;font-family:var(--mono);color:var(--text);">${d.revenue}</td>
+      <td style="padding:8px 14px;text-align:right;">${fmtPop(d.revPop,false)}</td>
+      <td style="padding:8px 14px;text-align:right;font-size:11px;font-family:var(--mono);color:var(--text);">${d.dl}</td>
+      <td style="padding:8px 14px;text-align:right;">${fmtPop(d.dlPop,false)}</td>
+      <td style="padding:8px 14px;text-align:right;font-size:11px;font-family:var(--mono);color:var(--text);">${d.dau}</td>
+      <td style="padding:8px 14px;text-align:right;">${fmtPop(d.dauPop,false)}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function sortFull(i) {
+  fCol===i ? fDir*=-1 : (fCol=i, fDir=-1);
+  buildFHead(); renderFull();
+}
+
+buildFHead(); renderFull();
+</script>
+</body>
+</html>
